@@ -1,0 +1,16 @@
+{
+  "name": "Chitra Crop Science",
+  "short_name": "Chitra Crop Science",
+  "description": "Bio-Fertilizers, Biological Crop Defense, Plant Nutrition, Insecticides, Fungicides, Herbicides & PGRs.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7ee",
+  "theme_color": "#0d4a28",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "/images/logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

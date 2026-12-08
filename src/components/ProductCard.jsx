@@ -1,0 +1,63 @@
+import { Link } from 'react-router-dom';
+import { MessageCircle, ArrowRight } from 'lucide-react';
+import { COMPANY } from '../data/company';
+
+export default function ProductCard({ product, onEnquire }) {
+  return (
+    <article className="ccs-prod-card">
+      <Link to={`/product/${product.slug}`} className="ccs-prod-media" style={{ textDecoration: 'none' }}>
+        <span className="ccs-prod-badge">{product.category}</span>
+        {product.image ? (
+          <img src={product.image} alt={`${product.name} - Chitra Crop Science`} loading="lazy" />
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              padding: 16,
+              gap: 10,
+            }}
+          >
+            <img src={COMPANY.logo} alt={COMPANY.name} style={{ height: 64, width: 'auto', opacity: 0.9 }} />
+            <span style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.9rem' }}>
+              {product.name}
+            </span>
+          </div>
+        )}
+      </Link>
+
+      <div className="ccs-prod-body">
+        <Link to={`/product/${product.slug}`} style={{ textDecoration: 'none' }}>
+          <h3 className="ccs-prod-title">{product.name}</h3>
+        </Link>
+        <div className="ccs-prod-tech">
+          {product.technicalName || product.activeIngredient || product.subcategory}
+        </div>
+        <p className="ccs-prod-desc">{product.overview || product.description}</p>
+
+        <div className="ccs-prod-actions">
+          <Link
+            to={`/product/${product.slug}`}
+            className="btn btn-outline btn-sm"
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
+          >
+            <span>Details</span>
+            <ArrowRight size={14} />
+          </Link>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => onEnquire && onEnquire(product)}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
+          >
+            <MessageCircle size={14} />
+            <span>Enquire</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
