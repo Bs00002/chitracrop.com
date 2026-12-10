@@ -13,7 +13,7 @@ export default function ProductCard({ product, onEnquire }) {
       <Link to={`/product/${product.slug}`} className="ccs-prod-media" style={{ textDecoration: 'none' }}>
         <span className="ccs-prod-badge">{catLabel}</span>
         {product.image ? (
-          <img src={product.image} alt={`${product.name} - Chitra Crop Science`} loading="lazy" />
+          <img src={product.image} alt={`${product.name} - Chitra Crop Science`} width={220} height={200} loading="lazy" />
         ) : (
           <div
             style={{

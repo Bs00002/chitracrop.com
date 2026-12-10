@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ProductCard from '../components/ProductCard';
-import ProductBottle3D from '../components/ProductBottle3D';
+const ProductBottle3D = lazy(() => import('../components/ProductBottle3D'));
 import { COMPANY, CATEGORIES, buildWhatsAppLink } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
@@ -121,7 +121,9 @@ export default function ProductDetailPage({ onEnquire }) {
               </div>
 
               {viewMode === '3d' ? (
-                <ProductBottle3D product={product} height={430} />
+                <Suspense fallback={<div className="ccs-card" style={{ minHeight: 420 }} />}>
+                  <ProductBottle3D product={product} height={430} />
+                </Suspense>
               ) : (
                 <div
                   className="ccs-card"

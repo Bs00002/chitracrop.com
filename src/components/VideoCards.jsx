@@ -11,7 +11,7 @@ export function FieldReportCard({ report, onOpenReport }) {
   return (
     <article className="ccs-report-card">
       <div className="ccs-report-video-wrap">
-        <video controls preload="metadata" poster={report.poster} playsInline>
+        <video controls preload="none" poster={report.poster} playsInline>
           <source src={report.video} type="video/mp4" />
         </video>
       </div>
@@ -105,7 +105,7 @@ export function VerticalReelCard({ reel }) {
       <div className="ccs-reel-frame" onClick={togglePlay}>
         <video
           ref={videoRef}
-          preload="metadata"
+          preload="none"
           poster={reel.poster}
           playsInline
           controls={playing}

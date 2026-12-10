@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MessageCircle, ArrowDown, ArrowRight } from 'lucide-react';
@@ -15,8 +15,16 @@ export default function HeroScene() {
 
   const defaultIdx = Math.max(0, items.findIndex((p) => p.slug === 'azotech'));
   const [activeIdx, setActiveIdx] = useState(defaultIdx);
+  const [showBgVideo, setShowBgVideo] = useState(false);
   const dragStartX = useRef(null);
   const wheelLock = useRef(0);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      const id = setTimeout(() => setShowBgVideo(true), 900);
+      return () => clearTimeout(id);
+    }
+  }, []);
 
   const total = items.length;
   const activeItem = items[activeIdx];
@@ -71,17 +79,19 @@ export default function HeroScene() {
     <section className="agr-hero">
       {/* Layer 1: Rich Olive-Green (#4A5D31) Looping Macro Sprout/Leaf Video Background */}
       <div className="agr-hero-bg" aria-hidden="true">
-        <video
-          className="agr-hero-video"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/gallery/field-visit.jpeg"
-        >
-          <source src="/videos/ccs-brand-mascot-reel.mp4" type="video/mp4" />
-        </video>
+        {showBgVideo && (
+          <video
+            className="agr-hero-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="/gallery/field-visit.jpeg"
+          >
+            <source src="/videos/ccs-brand-mascot-reel.mp4" type="video/mp4" />
+          </video>
+        )}
         <div className="agr-hero-olive-overlay" />
       </div>
 
@@ -191,8 +201,11 @@ export default function HeroScene() {
                   <img
                     src={encodeURI(item.image)}
                     alt={item.name}
+                    width={185}
+                    height={265}
                     draggable={false}
-                    loading="eager"
+                    loading={isCenter ? 'eager' : 'lazy'}
+                    fetchPriority={isCenter ? 'high' : 'auto'}
                   />
                 </motion.div>
               );

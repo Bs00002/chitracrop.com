@@ -1,0 +1,21 @@
+# Chitra Crop Science
+
+> Official website of Chitra Crop Science (founded 2008 by Jethu Dan, headquartered in Ahmedabad, Gujarat, India). Manufacturer and supplier of 147+ agricultural formulations across biological crop defense, bio-fertilizers, organic soil carbon, insecticides, fungicides, herbicides, plant growth regulators (PGRs), and water-soluble fertilizers.
+
+## Core Pages
+
+- [Home](https://chitracropscience.in/): Overview, interactive product showcase, crop solutions, and verified farmer field reports.
+- [About Us](https://chitracropscience.in/about): Company history since 2008, leadership by Jethu Dan, mission, vision, and values.
+- [All Products](https://chitracropscience.in/products): Complete 147-product catalogue with technical names, compositions, dosages, and pack sizes.
+- [Crop Solutions](https://chitracropscience.in/crop-solutions): Crop-wise input schedules for Pomegranate, Groundnut, Cotton, Jeera (Cumin), Wheat, and Vegetables.
+- [Farmer Reviews](https://chitracropscience.in/testimonials): Verified farmer field reports and vertical video testimonials.
+- [Media & Gallery](https://chitracropscience.in/gallery): Official field visit photos, social media creatives, and product reels.
+- [Contact Us](https://chitracropscience.in/contact): Ahmedabad head office address, phone (+91 80004 50380), WhatsApp, and email enquiries.
+
+## Product Divisions
+
+- [Insecticides](https://chitracropscience.in/products/insecticide): 40 targeted crop protection formulations.
+- [Fungicides](https://chitracropscience.in/products/fungicide): 31 preventive and curative disease management solutions.
+- [Herbicides](https://chitracropscience.in/products/herbicide): 15 pre- and post-emergence weed control products.
+- [PGR & Bio-Stimulants](https://chitracropscience.in/products/pgr): 31 products including CCS-303, Flower Plus, and Welcome Honey Bee.
+- [Fertilizers & Plant Nutrition](https://chitracropscience.in/products/fertilizer): 30 water-soluble NPK, micronutrients, and CCS-CARB ULTRA organic soil carbon.
