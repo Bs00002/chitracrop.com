@@ -78,9 +78,9 @@ export default function HeroScene() {
           loop
           playsInline
           preload="metadata"
-          poster="/media/field1.jpeg"
+          poster="/gallery/field-visit.jpeg"
         >
-          <source src="/media/ccs video new_gwr_video_mvp.mp4" type="video/mp4" />
+          <source src="/videos/ccs-brand-mascot-reel.mp4" type="video/mp4" />
         </video>
         <div className="agr-hero-olive-overlay" />
       </div>

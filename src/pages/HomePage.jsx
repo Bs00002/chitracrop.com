@@ -16,15 +16,15 @@ import {
   Instagram,
   Facebook,
   Linkedin,
-  PlayCircle,
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import HeroScene from '../components/HeroScene';
 import ProductCard from '../components/ProductCard';
+import { FieldReportCard, FieldReportModal, VerticalReelCard } from '../components/VideoCards';
 import { COMPANY, CATEGORIES, buildWhatsAppLink } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { CROP_SOLUTIONS } from '../data/crops';
-import { ARTICLES } from '../data/articles';
+import { FIELD_REPORTS, VERTICAL_REELS } from '../data/media';
 import { useLanguage } from '../context/LanguageContext';
 import { CATEGORY_HI, HOME_STREAMLINED } from '../data/translations';
 
@@ -56,6 +56,7 @@ const revealProps = {
 
 export default function HomePage({ onEnquire }) {
   const [selectedFilter, setSelectedFilter] = useState('all');
+  const [activeReport, setActiveReport] = useState(null);
   const { lang, t } = useLanguage();
   const hs = HOME_STREAMLINED[lang] || HOME_STREAMLINED.en;
 
@@ -68,7 +69,8 @@ export default function HomePage({ onEnquire }) {
           .slice(0, 4);
 
   const selectedCropObj = CROP_SOLUTIONS.find((c) => c.id === selectedFilter);
-  const reviews = ARTICLES.filter((a) => a.category === 'review').slice(0, 2);
+  const topReports = FIELD_REPORTS.slice(0, 2);
+  const topReels = VERTICAL_REELS.slice(0, 4);
 
   return (
     <main>
@@ -259,36 +261,30 @@ export default function HomePage({ onEnquire }) {
             ))}
           </div>
 
-          <div className="ccs-grid-2">
-            {reviews.map((rev) => (
-              <article key={rev.id} className="ccs-media-card">
-                {rev.videoUrl ? (
-                  <video controls preload="metadata" poster={rev.posterUrl}>
-                    <source src={rev.videoUrl} type="video/mp4" />
-                  </video>
-                ) : (
-                  <img src={rev.posterUrl} alt={rev.title} loading="lazy" />
-                )}
-                <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-head)', fontSize: '1.02rem', color: 'var(--forest)' }}>
-                    {rev.title}
-                  </h3>
-                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.55, flex: 1 }}>
-                    {rev.excerpt}
-                  </p>
-                  <Link
-                    to="/testimonials"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--green)', textDecoration: 'none', fontSize: '0.9rem' }}
-                  >
-                    <PlayCircle size={16} />
-                    <span>{t.sections.allReviews}</span>
-                  </Link>
-                </div>
-              </article>
+          <div className="ccs-grid-2" style={{ marginBottom: 32 }}>
+            {topReports.map((rep) => (
+              <FieldReportCard key={rep.id} report={rep} onOpenReport={setActiveReport} />
+            ))}
+          </div>
+
+          <div className="ccs-sec-head" style={{ marginBottom: 18 }}>
+            <h3 style={{ margin: 0, fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '1.35rem' }}>
+              {lang === 'hi' ? 'किसान और उत्पाद रील्स (9:16)' : 'Featured Farmer & Product Reels'}
+            </h3>
+            <Link to="/gallery" className="btn btn-outline btn-sm">
+              {lang === 'hi' ? 'सभी रील्स देखें' : 'View All Reels'}
+            </Link>
+          </div>
+
+          <div className="ccs-reels-grid">
+            {topReels.map((reel) => (
+              <VerticalReelCard key={reel.id} reel={reel} />
             ))}
           </div>
         </div>
       </motion.section>
+
+      <FieldReportModal report={activeReport} onClose={() => setActiveReport(null)} />
 
       {/* Contact / Enquiry CTA */}
       <motion.section className="ccs-section" style={{ paddingTop: 10 }} {...revealProps}>

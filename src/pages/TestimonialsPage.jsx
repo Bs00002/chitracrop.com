@@ -1,17 +1,16 @@
-import { Link } from 'react-router-dom';
-import { PlayCircle, MapPin } from 'lucide-react';
+import { useState } from 'react';
 import SEO from '../components/SEO';
-import { ARTICLES } from '../data/articles';
-
-const VERIFIED_FARMER_LOCATIONS = {
-  'review-ccs-303-bagoda': 'Bagoda, Rajasthan • Pomegranate Orchard',
-  'review-karmiramji-pomegranate': 'Gudamalani (Barmer), Rajasthan • Pomegranate',
-  'review-chenaramji-honeybee': 'Ramdev Agro Kendra • Pollination & Fruit Set',
-  'review-subhashji-groundnut': 'Meghava • Groundnut Field',
-};
+import { FIELD_REPORTS, VERTICAL_REELS } from '../data/media';
+import { FieldReportCard, FieldReportModal, VerticalReelCard } from '../components/VideoCards';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function TestimonialsPage() {
-  const reviews = ARTICLES.filter((a) => a.category === 'review');
+  const { lang } = useLanguage();
+  const [activeReport, setActiveReport] = useState(null);
+
+  const farmerReels = VERTICAL_REELS.filter(
+    (r) => r.id.startsWith('reel-farmer-') || r.id.startsWith('reel-spotlight-')
+  );
 
   return (
     <main>
@@ -23,50 +22,59 @@ export default function TestimonialsPage() {
 
       <section className="ccs-page-hero">
         <div className="container">
-          <span className="ccs-kicker" style={{ color: 'var(--lime)' }}>Authentic Field Feedback</span>
-          <h1>Farmer Reviews &amp; Testimonials</h1>
+          <span className="ccs-kicker" style={{ color: 'var(--lime)' }}>
+            {lang === 'hi' ? 'प्रमाणित खेत अनुभव' : 'Authentic Field Feedback'}
+          </span>
+          <h1>{lang === 'hi' ? 'किसान समीक्षाएं और फील्ड वीडियो' : 'Farmer Reviews & Field Reports'}</h1>
           <p>
-            Documented field reviews and video testimonials from progressive farmers using CCS-303, Flower Plus, Welcome Honey Bee, and CCS-CARB ULTRA.
+            {lang === 'hi'
+              ? 'CCS-303, Flower Plus और CCS-CARB ULTRA का उपयोग करने वाले प्रगतिशील किसानों के वास्तविक वीडियो और खेत रिपोर्ट।'
+              : 'Documented field inspections and vertical farmer reels from progressive growers using CCS-303, Flower Plus, and CCS-CARB ULTRA.'}
           </p>
         </div>
       </section>
 
+      {/* Section A: Horizontal Farmer Field Reports (16:9) */}
       <section className="ccs-section">
         <div className="container">
+          <div className="ccs-sec-head">
+            <div>
+              <span className="ccs-kicker">{lang === 'hi' ? 'फील्ड रिपोर्ट (16:9)' : 'Section A • Field Reports'}</span>
+              <h2 className="ccs-sec-title">
+                {lang === 'hi' ? 'किसान खेत निरीक्षण वीडियो' : 'Horizontal Farmer Field Reports'}
+              </h2>
+            </div>
+          </div>
+
           <div className="ccs-grid-2">
-            {reviews.map((rev) => (
-              <article key={rev.id} className="ccs-media-card">
-                {rev.videoUrl ? (
-                  <video controls preload="metadata" poster={rev.posterUrl}>
-                    <source src={rev.videoUrl} type="video/mp4" />
-                  </video>
-                ) : (
-                  <img src={rev.posterUrl} alt={rev.title} loading="lazy" />
-                )}
-                <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', fontWeight: 700, color: 'var(--green)' }}>
-                    <MapPin size={15} />
-                    <span>{VERIFIED_FARMER_LOCATIONS[rev.id] || 'Verified Field Review'}</span>
-                  </div>
-                  <h2 style={{ margin: 0, fontFamily: 'var(--font-head)', fontSize: '1.15rem', color: 'var(--forest)' }}>
-                    {rev.title}
-                  </h2>
-                  <p style={{ margin: 0, color: 'var(--muted)', lineHeight: 1.6, flex: 1 }}>
-                    {rev.excerpt}
-                  </p>
-                  <Link
-                    to={`/resources/${rev.slug}`}
-                    className="btn btn-primary btn-sm"
-                    style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                  >
-                    <PlayCircle size={15} /> Read Full Field Report
-                  </Link>
-                </div>
-              </article>
+            {FIELD_REPORTS.map((rep) => (
+              <FieldReportCard key={rep.id} report={rep} onOpenReport={setActiveReport} />
             ))}
           </div>
         </div>
       </section>
+
+      {/* Section B: Vertical Farmer Reels (9:16) */}
+      <section className="ccs-section ccs-section-alt">
+        <div className="container">
+          <div className="ccs-sec-head">
+            <div>
+              <span className="ccs-kicker">{lang === 'hi' ? 'किसान रील्स (9:16)' : 'Section B • Farmer Reels'}</span>
+              <h2 className="ccs-sec-title">
+                {lang === 'hi' ? 'खेतों से सीधी किसान रील्स' : 'Vertical Farmer Reels & Spotlights'}
+              </h2>
+            </div>
+          </div>
+
+          <div className="ccs-reels-grid">
+            {farmerReels.map((reel) => (
+              <VerticalReelCard key={reel.id} reel={reel} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <FieldReportModal report={activeReport} onClose={() => setActiveReport(null)} />
     </main>
   );
 }

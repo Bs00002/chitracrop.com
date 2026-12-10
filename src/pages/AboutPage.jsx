@@ -26,7 +26,7 @@ export default function AboutPage() {
             <div>
               <div className="ccs-card" style={{ padding: 14 }}>
                 <img
-                  src="/media/TEAM.png"
+                  src="/gallery/team.png"
                   alt={`${COMPANY.name} Team`}
                   style={{ width: '100%', maxHeight: 420, objectFit: 'cover', borderRadius: 16, display: 'block' }}
                 />
