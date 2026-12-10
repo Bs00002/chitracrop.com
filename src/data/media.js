@@ -23,7 +23,7 @@ export const FIELD_REPORTS = [
   {
     id: 'report-karmiramji-pomegranate',
     video: '/videos/review-karmiramji-pomegranate.mp4',
-    poster: '/gallery/flo-avtar-creative.webp',
+    poster: '/gallery/poster-karmiramji.webp',
     location: { en: 'Gudamalani, Barmer • Pomegranate', hi: 'गुड़ामालानी, बाड़मेर • अनार' },
     productTag: 'Flower Plus & CCS-303',
     title: {
@@ -42,7 +42,7 @@ export const FIELD_REPORTS = [
   {
     id: 'report-ccs-303-bagoda',
     video: '/videos/review-ccs-303-bagoda.mp4',
-    poster: '/gallery/field-visit.webp',
+    poster: '/gallery/poster-bagoda.webp',
     location: { en: 'Bagoda, Rajasthan • Pomegranate', hi: 'बागोड़ा, राजस्थान • अनार' },
     productTag: 'CCS-303',
     title: {
@@ -61,7 +61,7 @@ export const FIELD_REPORTS = [
   {
     id: 'report-ratan-gold',
     video: '/videos/ratan-gold-spotlight.mp4',
-    poster: '/gallery/product-showcase.webp',
+    poster: '/gallery/poster-ratangold.webp',
     location: { en: 'Gujarat & Rajasthan • Multi-Crop', hi: 'गुजरात और राजस्थान • बहु-फसल' },
     productTag: 'Root Ratan / Ratan Gold',
     title: {

@@ -39,9 +39,9 @@ export default function TestimonialsPage() {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">{lang === 'hi' ? 'फील्ड रिपोर्ट (16:9)' : 'Section A • Field Reports'}</span>
+              <span className="ccs-kicker">{lang === 'hi' ? 'खेत से सीधे परिणाम' : 'On-Ground Results'}</span>
               <h2 className="ccs-sec-title">
-                {lang === 'hi' ? 'किसान खेत निरीक्षण वीडियो' : 'Horizontal Farmer Field Reports'}
+                {lang === 'hi' ? 'प्रमाणित किसान खेत निरीक्षण' : 'Verified Farmer Field Inspections'}
               </h2>
             </div>
           </div>
@@ -59,9 +59,9 @@ export default function TestimonialsPage() {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">{lang === 'hi' ? 'किसान रील्स (9:16)' : 'Section B • Farmer Reels'}</span>
+              <span className="ccs-kicker">{lang === 'hi' ? 'किसान अनुभव वीडियो' : 'Video Testimonials'}</span>
               <h2 className="ccs-sec-title">
-                {lang === 'hi' ? 'खेतों से सीधी किसान रील्स' : 'Vertical Farmer Reels & Spotlights'}
+                {lang === 'hi' ? 'किसानों की सफलता की कहानियाँ' : 'Farmer Success Stories & Product Reels'}
               </h2>
             </div>
           </div>

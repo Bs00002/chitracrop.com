@@ -67,7 +67,7 @@ export default function GalleryPage() {
           {(tab === 'all' || tab === 'reports') && (
             <div style={{ marginBottom: 44 }}>
               <h2 className="ccs-sec-title" style={{ marginBottom: 18 }}>
-                {lang === 'hi' ? 'किसान फील्ड रिपोर्ट (16:9)' : 'Farmer Field Reports (16:9)'}
+                {lang === 'hi' ? 'प्रमाणित किसान खेत निरीक्षण' : 'Verified Farmer Field Inspections'}
               </h2>
               <div className="ccs-grid-2">
                 {FIELD_REPORTS.map((rep) => (
@@ -80,7 +80,7 @@ export default function GalleryPage() {
           {(tab === 'all' || tab === 'reels') && (
             <div style={{ marginBottom: 44 }}>
               <h2 className="ccs-sec-title" style={{ marginBottom: 18 }}>
-                {lang === 'hi' ? 'वर्टिकल किसान और उत्पाद रील्स (9:16)' : 'Vertical Farmer & Product Reels (9:16)'}
+                {lang === 'hi' ? 'किसानों की सफलता की कहानियाँ' : 'Farmer Success Stories & Product Reels'}
               </h2>
               <div className="ccs-reels-grid">
                 {VERTICAL_REELS.map((reel) => (
