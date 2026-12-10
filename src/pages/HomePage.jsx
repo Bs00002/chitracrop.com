@@ -250,7 +250,7 @@ export default function HomePage({ onEnquire }) {
           <div className="ccs-grid-3" style={{ marginBottom: 28 }}>
             {hs.fieldCards.map((card) => (
               <div key={card.src} className="ccs-media-card">
-                <img src={card.src} alt={card.title} width={400} height={240} loading="lazy" />
+                <img src={card.src} alt={card.title} width={400} height={240} loading="lazy" decoding="async" />
                 <div style={{ padding: 16 }}>
                   <span className="pill-tag soft" style={{ marginBottom: 6 }}>{card.tag}</span>
                   <div style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.95rem', marginTop: 4 }}>

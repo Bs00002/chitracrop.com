@@ -1813,3 +1813,25 @@ body {
 .ccs-reel-meta {
   padding: 14px;
 }
+
+/* WCAG AA Contrast & Mobile Visual Balance Refinements */
+.ccs-kicker,
+.pill-tag.soft {
+  color: #14532d;
+}
+
+@media (max-width: 640px) {
+  .agr-hero-fg .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .agr-hero-title {
+    font-size: clamp(1.85rem, 8vw, 2.35rem);
+  }
+  .agr-active-info {
+    padding: 0 4px;
+  }
+  .ccs-float-dock {
+    opacity: 0.94;
+  }
+}

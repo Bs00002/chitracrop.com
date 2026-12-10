@@ -13,7 +13,7 @@ export default function ProductCard({ product, onEnquire }) {
       <Link to={`/product/${product.slug}`} className="ccs-prod-media" style={{ textDecoration: 'none' }}>
         <span className="ccs-prod-badge">{catLabel}</span>
         {product.image ? (
-          <img src={product.image} alt={`${product.name} - Chitra Crop Science`} width={220} height={200} loading="lazy" />
+          <img src={product.image} alt={`${product.name} - Chitra Crop Science`} width={220} height={200} loading="lazy" decoding="async" />
         ) : (
           <div
             style={{
@@ -26,7 +26,7 @@ export default function ProductCard({ product, onEnquire }) {
               gap: 10,
             }}
           >
-            <img src={COMPANY.logo} alt={COMPANY.name} style={{ height: 64, width: 'auto', opacity: 0.9 }} />
+            <img src={COMPANY.logo} alt={COMPANY.name} width={64} height={64} loading="lazy" decoding="async" style={{ height: 64, width: 'auto', opacity: 0.9 }} />
             <span style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.9rem' }}>
               {product.name}
             </span>

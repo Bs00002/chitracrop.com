@@ -87,7 +87,7 @@ export default function HeroScene() {
             loop
             playsInline
             preload="none"
-            poster="/gallery/field-visit.jpeg"
+            poster="/gallery/field-visit.webp"
           >
             <source src="/videos/ccs-brand-mascot-reel.mp4" type="video/mp4" />
           </video>
@@ -179,7 +179,7 @@ export default function HeroScene() {
               if (abs > 4) return null;
 
               const isCenter = offset === 0;
-              const isNoBg = item.image?.includes('_nobg.png');
+              const isNoBg = item.image?.includes('_nobg.');
               const x = offset * 175;
               const y = offset * offset * 15 - (isCenter ? 16 : 0);
               const rotate = offset * 7.5;
@@ -205,6 +205,7 @@ export default function HeroScene() {
                     height={265}
                     draggable={false}
                     loading={isCenter ? 'eager' : 'lazy'}
+                    decoding={isCenter ? 'sync' : 'async'}
                     fetchPriority={isCenter ? 'high' : 'auto'}
                   />
                 </motion.div>

@@ -318,9 +318,9 @@ export const HOME_STREAMLINED = {
     fieldProofTitle: 'Real Fields, Real Growers, Real Results',
     fieldProofDesc: 'On-ground agronomy visits, farmer field results, and verified orchard testimonials.',
     fieldCards: [
-      { src: '/gallery/team.png', tag: 'Agronomy Team', title: 'Chitra Crop Science Field & Leadership Team' },
-      { src: '/gallery/field-visit.jpeg', tag: 'Field Visit', title: 'On-Site Crop Monitoring & Farmer Advisory' },
-      { src: '/gallery/poster-subhashji.jpg', tag: 'Meghava, Groundnut', title: 'Subhash Ji — Bumper Groundnut Growth with CCS-CARB ULTRA' },
+      { src: '/gallery/team.webp', tag: 'Agronomy Team', title: 'Chitra Crop Science Field & Leadership Team' },
+      { src: '/gallery/field-visit.webp', tag: 'Field Visit', title: 'On-Site Crop Monitoring & Farmer Advisory' },
+      { src: '/gallery/poster-subhashji.webp', tag: 'Meghava, Groundnut', title: 'Subhash Ji — Bumper Groundnut Growth with CCS-CARB ULTRA' },
     ],
   },
   hi: {
@@ -339,9 +339,9 @@ export const HOME_STREAMLINED = {
     fieldProofTitle: 'असली खेत, असली किसान, असली परिणाम',
     fieldProofDesc: 'हमारे कृषि विशेषज्ञों के खेत दौरे, किसान परिणाम और प्रमाणित अनुभव।',
     fieldCards: [
-      { src: '/gallery/team.png', tag: 'कृषि टीम', title: 'चित्रा क्रॉप साइंस फील्ड और नेतृत्व टीम' },
-      { src: '/gallery/field-visit.jpeg', tag: 'खेत दौरा', title: 'खेतों में प्रत्यक्ष फसल निरीक्षण और सलाह' },
-      { src: '/gallery/poster-subhashji.jpg', tag: 'मेघवा, मूंगफली', title: 'सुभाष जी — CCS-CARB ULTRA से मूंगफली की बंपर बढ़वार' },
+      { src: '/gallery/team.webp', tag: 'कृषि टीम', title: 'चित्रा क्रॉप साइंस फील्ड और नेतृत्व टीम' },
+      { src: '/gallery/field-visit.webp', tag: 'खेत दौरा', title: 'खेतों में प्रत्यक्ष फसल निरीक्षण और सलाह' },
+      { src: '/gallery/poster-subhashji.webp', tag: 'मेघवा, मूंगफली', title: 'सुभाष जी — CCS-CARB ULTRA से मूंगफली की बंपर बढ़वार' },
     ],
   },
 };

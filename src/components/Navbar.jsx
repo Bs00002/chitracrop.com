@@ -35,6 +35,8 @@ export default function Navbar() {
       <button
         type="button"
         className={`ccs-lang-btn ${lang === 'en' ? 'active' : ''}`}
+        aria-label="Switch to English"
+        aria-pressed={lang === 'en'}
         onClick={() => setLang('en')}
       >
         EN
@@ -42,6 +44,8 @@ export default function Navbar() {
       <button
         type="button"
         className={`ccs-lang-btn ${lang === 'hi' ? 'active' : ''}`}
+        aria-label="हिंदी में बदलें"
+        aria-pressed={lang === 'hi'}
         onClick={() => setLang('hi')}
       >
         हिंदी

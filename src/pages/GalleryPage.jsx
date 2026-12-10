@@ -98,7 +98,7 @@ export default function GalleryPage() {
               <div className="ccs-grid-3">
                 {MEDIA_PHOTOS.map((p) => (
                   <div key={p.id} className="ccs-media-card">
-                    <img src={p.src} alt={p.title[lang] || p.title.en} loading="lazy" />
+                    <img src={p.src} alt={p.title[lang] || p.title.en} width={400} height={240} loading="lazy" decoding="async" />
                     <div style={{ padding: 14 }}>
                       <span className="pill-tag soft" style={{ marginBottom: 6 }}>{p.category}</span>
                       <div style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.92rem' }}>
