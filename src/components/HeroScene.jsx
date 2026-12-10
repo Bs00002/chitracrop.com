@@ -20,8 +20,10 @@ export default function HeroScene() {
   const wheelLock = useRef(0);
 
   useEffect(() => {
-    const id = setTimeout(() => setShowBgVideo(true), 250);
-    return () => clearTimeout(id);
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      const id = setTimeout(() => setShowBgVideo(true), 250);
+      return () => clearTimeout(id);
+    }
   }, []);
 
   const total = items.length;

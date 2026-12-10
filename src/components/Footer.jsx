@@ -27,9 +27,8 @@ export default function Footer() {
                 <div style={{ fontSize: '0.8rem', color: 'var(--lime)' }}>{COMPANY.tagline}</div>
               </div>
             </Link>
-            <p style={{ fontSize: '0.9rem', lineHeight: 1.65, color: 'rgba(255,255,255,0.78)', margin: '0 0 18px' }}>
-              Committed to Indian agriculture under the leadership of {COMPANY.founder} since {COMPANY.foundedYear}.
-              Field-tested biological crop defense, bio-fertilizers, crop nutrition, and plant protection.
+            <p style={{ fontSize: '0.88rem', lineHeight: 1.55, color: 'rgba(255,255,255,0.78)', margin: '0 0 16px' }}>
+              Trusted Indian agri-input manufacturer since {COMPANY.foundedYear} — biological crop defense, plant nutrition &amp; crop protection.
             </p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <a href={COMPANY.socials.instagram} target="_blank" rel="noopener noreferrer" className="ccs-pill" style={{ background: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.18)', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -48,7 +47,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Quick Links</h4>
+            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>Quick Links</h2>
             <ul>
               <li><Link to="/about">About Chitra Crop Science</Link></li>
               <li><Link to="/products">All Products (147)</Link></li>
@@ -60,7 +59,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Product Divisions</h4>
+            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>Product Divisions</h2>
             <ul>
               {CATEGORIES.map((cat) => (
                 <li key={cat.id}>
@@ -71,7 +70,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Head Office &amp; Contact</h4>
+            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>Head Office &amp; Contact</h2>
             <div style={{ display: 'grid', gap: 12, fontSize: '0.9rem', lineHeight: 1.55 }}>
               <a href={COMPANY.address.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'rgba(255,255,255,0.82)' }}>
                 <MapPin size={17} style={{ color: 'var(--lime)', flexShrink: 0, marginTop: 3 }} />

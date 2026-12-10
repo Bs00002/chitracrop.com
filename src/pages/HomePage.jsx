@@ -117,7 +117,6 @@ export default function HomePage({ onEnquire }) {
             <div>
               <span className="ccs-kicker">{hs.unifiedKicker}</span>
               <h2 className="ccs-sec-title">{hs.unifiedTitle}</h2>
-              <p className="ccs-sec-desc">{hs.unifiedDesc}</p>
             </div>
             <Link
               to="/products"
@@ -198,9 +197,6 @@ export default function HomePage({ onEnquire }) {
                   <h3 style={{ margin: '4px 0 0', fontFamily: 'var(--font-head)', fontSize: '1.08rem', color: 'var(--forest)' }}>
                     {catTitle}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--muted)', lineHeight: 1.5, flex: 1 }}>
-                    {cat.description}
-                  </p>
                 </Link>
               );
             })}
@@ -215,7 +211,6 @@ export default function HomePage({ onEnquire }) {
             <div>
               <span className="ccs-kicker">{hs.fieldProofKicker}</span>
               <h2 className="ccs-sec-title">{hs.fieldProofTitle}</h2>
-              <p className="ccs-sec-desc">{hs.fieldProofDesc}</p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <a
@@ -307,12 +302,9 @@ export default function HomePage({ onEnquire }) {
               <span style={{ color: 'var(--lime)', fontWeight: 700, fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 {t.sections.ctaKicker}
               </span>
-              <h2 style={{ margin: '8px 0 10px', fontFamily: 'var(--font-head)', fontSize: 'clamp(1.45rem, 2.7vw, 2.1rem)', color: '#fff' }}>
+              <h2 style={{ margin: '8px 0 0', fontFamily: 'var(--font-head)', fontSize: 'clamp(1.45rem, 2.7vw, 2.1rem)', color: '#fff' }}>
                 {t.sections.ctaTitle}
               </h2>
-              <p style={{ margin: 0, color: 'rgba(255,255,255,0.85)', lineHeight: 1.6 }}>
-                {t.sections.ctaDesc}
-              </p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <a

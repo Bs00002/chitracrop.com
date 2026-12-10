@@ -41,7 +41,6 @@ export default function ProductCard({ product, onEnquire }) {
         <div className="ccs-prod-tech">
           {product.technicalName || product.activeIngredient || product.subcategory}
         </div>
-        <p className="ccs-prod-desc">{product.overview || product.description}</p>
 
         <div className="ccs-prod-actions">
           <Link
