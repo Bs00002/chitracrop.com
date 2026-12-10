@@ -99,34 +99,13 @@ export default function HeroScene() {
           {t.hero.titleLine1} {t.hero.titleAccent} {t.hero.titleLine3}
         </h1>
 
-        {/* Curved SVG Arc Product Slider */}
+        {/* Curved Product Slider */}
         <div
           className="agr-arc-stage"
           onWheel={handleWheel}
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
         >
-          <svg
-            className="agr-arc-svg"
-            viewBox="0 0 1440 340"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M -40,260 Q 720,40 1480,260"
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.28)"
-              strokeWidth="2"
-              strokeDasharray="6 8"
-            />
-            <path
-              d="M -40,286 Q 720,68 1480,286"
-              fill="none"
-              stroke="rgba(217, 240, 196, 0.36)"
-              strokeWidth="1.5"
-            />
-          </svg>
-
           <div className="agr-arc-track">
             {items.map((item, idx) => {
               const offset = getOffset(idx);
