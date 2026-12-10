@@ -1432,6 +1432,8 @@ body {
 }
 
 .agr-bottle-item img {
+  width: auto;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
@@ -1637,4 +1639,47 @@ body {
 
 .agr-bottle-item.is-center img {
   filter: drop-shadow(0 28px 36px rgba(10, 18, 5, 0.55));
+}
+
+/* Streamlined 4-Column Grids & Advantage Strip */
+.ccs-adv-strip {
+  padding: 28px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.ccs-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ccs-adv-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--tint-50);
+  border: 1px solid var(--line);
+}
+
+@media (max-width: 1024px) {
+  .ccs-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .ccs-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Clean rounded framing for JPEG pack shots alongside transparent _nobg cutouts on the curved arc */
+.agr-bottle-item.is-card img {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 18px 30px rgba(10, 18, 5, 0.35);
 }

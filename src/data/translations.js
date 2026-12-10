@@ -300,3 +300,48 @@ export const HERO_PRODUCT_HI = {
   'benzo-nil': { name: 'बेंज़ो निल (BENZO NIL)', dose: '200–300 मिली प्रति एकड़' },
   'benzo-fire': { name: 'बेंज़ो फायर (BENZO FIRE)', dose: '200 मिली प्रति एकड़' },
 };
+
+export const HOME_STREAMLINED = {
+  en: {
+    unifiedKicker: 'Crop Solutions & Flagship Formulations',
+    unifiedTitle: 'Targeted Protection & Nutrition by Crop',
+    unifiedDesc: 'Select a crop to view its recommended Chitra Crop Science formulations.',
+    allFlagship: 'All Flagship',
+    exploreCatalogue: 'Explore Full Catalogue (147)',
+    advBar: [
+      { title: 'Trusted Since 2008', desc: 'Nearly two decades of farmer trust across Gujarat, Rajasthan & India.' },
+      { title: 'Biological Defense', desc: 'Field-proven bio-defense & organic carbon like CCS-303 and CCS-CARB ULTRA.' },
+      { title: '147+ Formulations', desc: 'Strict quality control across insecticides, fungicides, herbicides, PGRs & nutrition.' },
+      { title: 'Agronomist Support', desc: 'Direct WhatsApp & phone guidance for dosage, timing, and dealer enquiries.' },
+    ],
+    fieldProofKicker: 'Field Proof & Farmer Results',
+    fieldProofTitle: 'Real Fields, Real Growers, Real Results',
+    fieldProofDesc: 'On-ground agronomy visits, farmer field results, and verified orchard testimonials.',
+    fieldCards: [
+      { src: '/media/TEAM.png', tag: 'Agronomy Team', title: 'Chitra Crop Science Field & Leadership Team' },
+      { src: '/media/field1.jpeg', tag: 'Field Visit', title: 'On-Site Crop Monitoring & Farmer Advisory' },
+      { src: '/media/poster-subhashji.jpg', tag: 'Meghava, Groundnut', title: 'Subhash Ji — Bumper Groundnut Growth with CCS-CARB ULTRA' },
+    ],
+  },
+  hi: {
+    unifiedKicker: 'फसल समाधान और प्रमुख उत्पाद',
+    unifiedTitle: 'फसल के अनुसार सटीक सुरक्षा और पोषण',
+    unifiedDesc: 'अनुशंसित चित्रा क्रॉप साइंस उत्पाद देखने के लिए अपनी फसल चुनें।',
+    allFlagship: 'सभी प्रमुख उत्पाद',
+    exploreCatalogue: 'पूरा कैटलॉग देखें (147)',
+    advBar: [
+      { title: '2008 से विश्वसनीय', desc: 'गुजरात, राजस्थान और भारत भर के किसानों का लगभग दो दशकों का भरोसा।' },
+      { title: 'जैविक फसल सुरक्षा', desc: 'CCS-303 और CCS-CARB ULTRA जैसे प्रमाणित जैविक और मृदा कार्बन समाधान।' },
+      { title: '147+ प्रमाणित उत्पाद', desc: 'कीटनाशक, फफूंदनाशक, खरपतवारनाशक, PGR और उर्वरक में उच्च गुणवत्ता।' },
+      { title: 'कृषि विशेषज्ञ सहायता', desc: 'खुराक, छिड़काव समय और डीलरशिप के लिए सीधी व्हाट्सएप व फोन सहायता।' },
+    ],
+    fieldProofKicker: 'खेतों से प्रमाणित परिणाम',
+    fieldProofTitle: 'असली खेत, असली किसान, असली परिणाम',
+    fieldProofDesc: 'हमारे कृषि विशेषज्ञों के खेत दौरे, किसान परिणाम और प्रमाणित अनुभव।',
+    fieldCards: [
+      { src: '/media/TEAM.png', tag: 'कृषि टीम', title: 'चित्रा क्रॉप साइंस फील्ड और नेतृत्व टीम' },
+      { src: '/media/field1.jpeg', tag: 'खेत दौरा', title: 'खेतों में प्रत्यक्ष फसल निरीक्षण और सलाह' },
+      { src: '/media/poster-subhashji.jpg', tag: 'मेघवा, मूंगफली', title: 'सुभाष जी — CCS-CARB ULTRA से मूंगफली की बंपर बढ़वार' },
+    ],
+  },
+};

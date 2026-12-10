@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Sprout,
   ShieldCheck,
@@ -7,6 +8,8 @@ import {
   Droplets,
   Leaf,
   Award,
+  FlaskConical,
+  Headphones,
   ArrowRight,
   MessageCircle,
   Phone,
@@ -14,7 +17,6 @@ import {
   Facebook,
   Linkedin,
   PlayCircle,
-  CheckCircle2,
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import HeroScene from '../components/HeroScene';
@@ -23,9 +25,8 @@ import { COMPANY, CATEGORIES, buildWhatsAppLink } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { CROP_SOLUTIONS } from '../data/crops';
 import { ARTICLES } from '../data/articles';
-import { MEDIA_PHOTOS } from '../data/media';
 import { useLanguage } from '../context/LanguageContext';
-import { CATEGORY_HI } from '../data/translations';
+import { CATEGORY_HI, HOME_STREAMLINED } from '../data/translations';
 
 const CAT_ICONS = {
   INSECTICIDE: Bug,
@@ -35,18 +36,39 @@ const CAT_ICONS = {
   FERTILIZER: Droplets,
 };
 
+const ADV_ICONS = [Award, Sprout, FlaskConical, Headphones];
+
+const CROP_PILLS = [
+  { id: 'all', en: 'All Flagship', hi: 'सभी प्रमुख उत्पाद' },
+  { id: 'pomegranate', en: 'Pomegranate', hi: 'अनार' },
+  { id: 'groundnut', en: 'Groundnut', hi: 'मूंगफली' },
+  { id: 'cotton', en: 'Cotton', hi: 'कपास' },
+  { id: 'cumin', en: 'Jeera (Cumin)', hi: 'जीरा' },
+  { id: 'vegetables', en: 'Vegetables', hi: 'सब्जियां' },
+];
+
+const revealProps = {
+  initial: { opacity: 0, y: 22 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.12 },
+  transition: { duration: 0.45, ease: 'easeOut' },
+};
+
 export default function HomePage({ onEnquire }) {
-  const [selectedCrop, setSelectedCrop] = useState(CROP_SOLUTIONS[0]);
+  const [selectedFilter, setSelectedFilter] = useState('all');
   const { lang, t } = useLanguage();
+  const hs = HOME_STREAMLINED[lang] || HOME_STREAMLINED.en;
 
-  const featuredProducts = PRODUCTS.filter((p) => p.featured).slice(0, 8);
+  const displayedProducts =
+    selectedFilter === 'all'
+      ? PRODUCTS.filter((p) => p.featured).slice(0, 4)
+      : (CROP_SOLUTIONS.find((c) => c.id === selectedFilter)?.recommendedSlugs || [])
+          .map((slug) => PRODUCTS.find((p) => p.slug === slug))
+          .filter(Boolean)
+          .slice(0, 4);
 
-  const reviews = ARTICLES.filter((a) => a.category === 'review');
-  const socialGallery = MEDIA_PHOTOS.slice(0, 6);
-
-  const cropProducts = selectedCrop.recommendedSlugs
-    .map((slug) => PRODUCTS.find((p) => p.slug === slug))
-    .filter(Boolean);
+  const selectedCropObj = CROP_SOLUTIONS.find((c) => c.id === selectedFilter);
+  const reviews = ARTICLES.filter((a) => a.category === 'review').slice(0, 2);
 
   return (
     <main>
@@ -56,71 +78,102 @@ export default function HomePage({ onEnquire }) {
         path="/"
       />
 
-      {/* Agrumea-Style Editorial Hero with Curved SVG Arc Slider */}
+      {/* Two-Layer Olive-Green Macro Video Hero + Curved SVG Arc Slider */}
       <HeroScene />
 
-      {/* Company Introduction */}
-      <section className="ccs-section">
+      {/* Sleek 4-Column Advantage Highlight Bar */}
+      <motion.section className="ccs-adv-strip" {...revealProps}>
         <div className="container">
-          <div className="ccs-grid-2" style={{ alignItems: 'center', gap: 40 }}>
-            <div>
-              <div
-                style={{
-                  borderRadius: 24,
-                  overflow: 'hidden',
-                  border: '1px solid var(--line)',
-                  boxShadow: 'var(--shadow)',
-                  background: '#fff',
-                }}
-              >
-                <img
-                  src="/media/TEAM.png"
-                  alt="Chitra Crop Science Team"
-                  style={{ width: '100%', height: 360, objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-            </div>
-            <div>
-              <span className="ccs-kicker">{t.sections.aboutKicker}</span>
-              <h2 className="ccs-sec-title">{t.sections.aboutTitle}</h2>
-              <p style={{ color: 'var(--muted)', lineHeight: 1.7, margin: '14px 0 18px' }}>
-                {COMPANY.story}
-              </p>
-              <div style={{ display: 'grid', gap: 10, marginBottom: 24 }}>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                  <CheckCircle2 size={18} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
-                  <span>
-                    <strong>Our Mission:</strong> {COMPANY.mission}
-                  </span>
+          <div className="ccs-grid-4">
+            {hs.advBar.map((item, idx) => {
+              const Icon = ADV_ICONS[idx] || Award;
+              return (
+                <div key={item.title} className="ccs-adv-item">
+                  <div className="ccs-cat-icon" style={{ flexShrink: 0 }}>
+                    <Icon size={22} />
+                  </div>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px', fontFamily: 'var(--font-head)', fontSize: '0.98rem', color: 'var(--forest)' }}>
+                      {item.title}
+                    </h3>
+                    <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--muted)', lineHeight: 1.5 }}>
+                      {item.desc}
+                    </p>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                  <CheckCircle2 size={18} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
-                  <span>
-                    <strong>Our Vision:</strong> {COMPANY.vision}
-                  </span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <Link to="/about" className="btn btn-primary">
-                  {t.sections.readStory}
-                </Link>
-                <Link to="/contact" className="btn btn-outline">
-                  {t.sections.dealerEnquiry}
-                </Link>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      {/* Product Categories */}
-      <section className="ccs-section ccs-section-alt">
+      {/* Unified Crop Solutions & Flagship Formulations */}
+      <motion.section className="ccs-section" {...revealProps}>
+        <div className="container">
+          <div className="ccs-sec-head">
+            <div>
+              <span className="ccs-kicker">{hs.unifiedKicker}</span>
+              <h2 className="ccs-sec-title">{hs.unifiedTitle}</h2>
+              <p className="ccs-sec-desc">{hs.unifiedDesc}</p>
+            </div>
+            <Link
+              to="/products"
+              className="btn btn-primary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+            >
+              <span>{hs.exploreCatalogue}</span>
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="ccs-pill-row" style={{ marginBottom: 22 }}>
+            {CROP_PILLS.map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                className={`ccs-pill ${selectedFilter === pill.id ? 'active' : ''}`}
+                onClick={() => setSelectedFilter(pill.id)}
+              >
+                {lang === 'hi' ? `${pill.hi} (${pill.en})` : `${pill.en} / ${pill.hi}`}
+              </button>
+            ))}
+          </div>
+
+          {selectedCropObj && (
+            <div className="ccs-card" style={{ marginBottom: 22, padding: '16px 22px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
+                <div>
+                  <strong style={{ color: 'var(--forest)', fontFamily: 'var(--font-head)' }}>
+                    {selectedCropObj.name}
+                  </strong>
+                  <span style={{ color: 'var(--muted)', marginLeft: 10, fontSize: '0.9rem' }}>
+                    {selectedCropObj.focus}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {selectedCropObj.challenges.map((ch) => (
+                    <span key={ch} className="pill-tag soft">{ch}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="ccs-grid-4">
+            {displayedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} onEnquire={onEnquire} />
+            ))}
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Product Divisions */}
+      <motion.section className="ccs-section ccs-section-alt" {...revealProps}>
         <div className="container">
           <div className="ccs-sec-head">
             <div>
               <span className="ccs-kicker">{t.sections.catKicker}</span>
               <h2 className="ccs-sec-title">{t.sections.catTitle}</h2>
-              <p className="ccs-sec-desc">{t.sections.catDesc}</p>
             </div>
             <Link to="/products" className="btn btn-outline">
               {t.sections.viewAllCats}
@@ -135,146 +188,75 @@ export default function HomePage({ onEnquire }) {
                 <Link key={cat.id} to={`/products/${cat.slug}`} className="ccs-cat-card">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div className="ccs-cat-icon">
-                      <Icon size={24} />
+                      <Icon size={22} />
                     </div>
                     <span className="pill-tag soft">{cat.badge}</span>
                   </div>
-                  <h3 style={{ margin: '4px 0 0', fontFamily: 'var(--font-head)', fontSize: '1.12rem', color: 'var(--forest)' }}>
+                  <h3 style={{ margin: '4px 0 0', fontFamily: 'var(--font-head)', fontSize: '1.08rem', color: 'var(--forest)' }}>
                     {catTitle}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.55, flex: 1 }}>
+                  <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--muted)', lineHeight: 1.5, flex: 1 }}>
                     {cat.description}
                   </p>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.88rem', color: 'var(--green)' }}>
-                    <span>{catTitle}</span>
-                    <ArrowRight size={15} />
-                  </div>
                 </Link>
               );
             })}
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      {/* Featured Products */}
-      <section className="ccs-section">
+      {/* Field Proof & Farmer Results (3 Clean Real Field/Team Photos + Video Reviews) */}
+      <motion.section className="ccs-section" {...revealProps}>
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">{t.sections.featKicker}</span>
-              <h2 className="ccs-sec-title">{t.sections.featTitle}</h2>
-              <p className="ccs-sec-desc">{t.sections.featDesc}</p>
+              <span className="ccs-kicker">{hs.fieldProofKicker}</span>
+              <h2 className="ccs-sec-title">{hs.fieldProofTitle}</h2>
+              <p className="ccs-sec-desc">{hs.fieldProofDesc}</p>
             </div>
-            <Link to="/products" className="btn btn-primary">
-              {t.sections.browseAll}
-            </Link>
-          </div>
-
-          <div className="ccs-prod-grid">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onEnquire={onEnquire} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Crop Solutions */}
-      <section className="ccs-section ccs-section-alt">
-        <div className="container">
-          <div className="ccs-sec-head">
-            <div>
-              <span className="ccs-kicker">{t.sections.cropKicker}</span>
-              <h2 className="ccs-sec-title">{t.sections.cropTitle}</h2>
-              <p className="ccs-sec-desc">{t.sections.cropDesc}</p>
-            </div>
-            <Link to="/crop-solutions" className="btn btn-outline">
-              {t.sections.allCrops}
-            </Link>
-          </div>
-
-          <div className="ccs-pill-row" style={{ marginBottom: 24 }}>
-            {CROP_SOLUTIONS.map((crop) => (
-              <button
-                key={crop.id}
-                type="button"
-                className={`ccs-pill ${selectedCrop.id === crop.id ? 'active' : ''}`}
-                onClick={() => setSelectedCrop(crop)}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <a
+                href={COMPANY.socials.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
               >
-                {crop.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="ccs-card" style={{ marginBottom: 24 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
-              <div>
-                <span className="pill-tag soft" style={{ marginBottom: 8 }}>{selectedCrop.season}</span>
-                <h3 style={{ margin: '4px 0 6px', fontFamily: 'var(--font-head)', color: 'var(--forest)' }}>
-                  {selectedCrop.name}
-                </h3>
-                <p style={{ margin: 0, color: 'var(--muted)' }}>{selectedCrop.focus}</p>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {selectedCrop.challenges.map((ch) => (
-                  <span key={ch} className="ccs-pill" style={{ background: 'var(--tint-100)', cursor: 'default' }}>
-                    {ch}
-                  </span>
-                ))}
-              </div>
+                <Instagram size={14} /> @chitracropscience
+              </a>
+              <a
+                href={COMPANY.socials.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
+                <Facebook size={14} /> Facebook
+              </a>
+              <a
+                href={COMPANY.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
+                <Linkedin size={14} /> LinkedIn
+              </a>
             </div>
           </div>
 
-          <div className="ccs-prod-grid">
-            {cropProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onEnquire={onEnquire} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Company Strengths */}
-      <section className="ccs-section">
-        <div className="container">
-          <div className="ccs-sec-head">
-            <div>
-              <span className="ccs-kicker">{t.sections.advKicker}</span>
-              <h2 className="ccs-sec-title">{t.sections.advTitle}</h2>
-            </div>
-          </div>
-
-          <div className="ccs-grid-3">
-            {COMPANY.strengths.map((st, idx) => (
-              <div key={st.title} className="ccs-card">
-                <div className="ccs-cat-icon" style={{ marginBottom: 14 }}>
-                  <Award size={22} />
+          <div className="ccs-grid-3" style={{ marginBottom: 28 }}>
+            {hs.fieldCards.map((card) => (
+              <div key={card.src} className="ccs-media-card">
+                <img src={card.src} alt={card.title} loading="lazy" />
+                <div style={{ padding: 16 }}>
+                  <span className="pill-tag soft" style={{ marginBottom: 6 }}>{card.tag}</span>
+                  <div style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.95rem', marginTop: 4 }}>
+                    {card.title}
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--green)', marginBottom: 4 }}>
-                  0{idx + 1}
-                </div>
-                <h3 style={{ margin: '0 0 8px', fontFamily: 'var(--font-head)', fontSize: '1.08rem', color: 'var(--forest)' }}>
-                  {st.title}
-                </h3>
-                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6 }}>
-                  {st.desc}
-                </p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Genuine Farmer Reviews */}
-      <section className="ccs-section ccs-section-alt">
-        <div className="container">
-          <div className="ccs-sec-head">
-            <div>
-              <span className="ccs-kicker">{t.sections.revKicker}</span>
-              <h2 className="ccs-sec-title">{t.sections.revTitle}</h2>
-              <p className="ccs-sec-desc">{t.sections.revDesc}</p>
-            </div>
-            <Link to="/testimonials" className="btn btn-outline">
-              {t.sections.allReviews}
-            </Link>
           </div>
 
           <div className="ccs-grid-2">
@@ -287,103 +269,35 @@ export default function HomePage({ onEnquire }) {
                 ) : (
                   <img src={rev.posterUrl} alt={rev.title} loading="lazy" />
                 )}
-                <div style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
-                  <span className="pill-tag soft" style={{ alignSelf: 'flex-start' }}>
-                    Verified Field Review
-                  </span>
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-head)', fontSize: '1.06rem', color: 'var(--forest)' }}>
+                <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
+                  <h3 style={{ margin: 0, fontFamily: 'var(--font-head)', fontSize: '1.02rem', color: 'var(--forest)' }}>
                     {rev.title}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.55, flex: 1 }}>
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.55, flex: 1 }}>
                     {rev.excerpt}
                   </p>
                   <Link
-                    to={`/resources/${rev.slug}`}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--green)', textDecoration: 'none' }}
+                    to="/testimonials"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--green)', textDecoration: 'none', fontSize: '0.9rem' }}
                   >
                     <PlayCircle size={16} />
-                    <span>Read Full Field Report</span>
+                    <span>{t.sections.allReviews}</span>
                   </Link>
                 </div>
               </article>
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Social Media & Creatives */}
-      <section className="ccs-section">
-        <div className="container">
-          <div className="ccs-sec-head">
-            <div>
-              <span className="ccs-kicker">{t.sections.socialKicker}</span>
-              <h2 className="ccs-sec-title">{t.sections.socialTitle}</h2>
-              <p className="ccs-sec-desc">
-                Follow Chitra Crop Science on Instagram, Facebook, and LinkedIn for seasonal crop advisories, product launches, and farmer stories.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <a
-                href={COMPANY.socials.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline btn-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                <Instagram size={15} /> @chitracropscience
-              </a>
-              <a
-                href={COMPANY.socials.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline btn-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                <Facebook size={15} /> Facebook
-              </a>
-              <a
-                href={COMPANY.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline btn-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                <Linkedin size={15} /> LinkedIn
-              </a>
-            </div>
-          </div>
-
-          <div className="ccs-grid-3">
-            {socialGallery.map((item) => (
-              <div key={item.id} className="ccs-media-card">
-                <img src={item.src} alt={item.title} loading="lazy" />
-                <div style={{ padding: 14 }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--green)' }}>
-                    {item.category}
-                  </div>
-                  <div style={{ fontWeight: 700, color: 'var(--forest)', fontSize: '0.92rem', marginTop: 2 }}>
-                    {item.title}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: 26 }}>
-            <Link to="/gallery" className="btn btn-primary">
-              {t.sections.fullGallery}
-            </Link>
-          </div>
-        </div>
-      </section>
+      </motion.section>
 
       {/* Contact / Enquiry CTA */}
-      <section className="ccs-section" style={{ paddingTop: 10 }}>
+      <motion.section className="ccs-section" style={{ paddingTop: 10 }} {...revealProps}>
         <div className="container">
           <div
             style={{
               background: 'linear-gradient(135deg, var(--forest), var(--deep))',
               borderRadius: 28,
-              padding: '44px 36px',
+              padding: '42px 34px',
               color: '#fff',
               display: 'flex',
               flexWrap: 'wrap',
@@ -396,7 +310,7 @@ export default function HomePage({ onEnquire }) {
               <span style={{ color: 'var(--lime)', fontWeight: 700, fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 {t.sections.ctaKicker}
               </span>
-              <h2 style={{ margin: '8px 0 10px', fontFamily: 'var(--font-head)', fontSize: 'clamp(1.5rem, 2.8vw, 2.2rem)', color: '#fff' }}>
+              <h2 style={{ margin: '8px 0 10px', fontFamily: 'var(--font-head)', fontSize: 'clamp(1.45rem, 2.7vw, 2.1rem)', color: '#fff' }}>
                 {t.sections.ctaTitle}
               </h2>
               <p style={{ margin: 0, color: 'rgba(255,255,255,0.85)', lineHeight: 1.6 }}>
@@ -423,7 +337,7 @@ export default function HomePage({ onEnquire }) {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
     </main>
   );
 }

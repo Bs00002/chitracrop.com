@@ -5,40 +5,16 @@ import { ChevronLeft, ChevronRight, MessageCircle, ArrowDown, ArrowRight } from 
 import { buildWhatsAppLink } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
-import {
-  CATEGORY_HI,
-  HERO_ARC_TRANSLATIONS,
-  HERO_PRODUCT_HI,
-  translateCropList,
-  translateApplicationMethod,
-} from '../data/translations';
-
-const ARC_SLUGS = [
-  'aakraman',
-  'abachit',
-  'active-100',
-  'agneepath-gr',
-  'agneepath-sc',
-  'amitra-80',
-  'attack-50',
-  'attack-10-g',
-  'attack-505',
-  'azotech',
-  'azotri-plus',
-  'aztrix',
-  'bataliyan',
-  'benzo-kill',
-  'benzo-nil',
-  'benzo-fire',
-];
+import { CATEGORY_HI, HERO_ARC_TRANSLATIONS, HERO_PRODUCT_HI, translateCropList, translateApplicationMethod } from '../data/translations';
 
 export default function HeroScene() {
   const { lang, t } = useLanguage();
   const arcText = HERO_ARC_TRANSLATIONS[lang] || HERO_ARC_TRANSLATIONS.en;
 
-  const items = ARC_SLUGS.map((slug) => PRODUCTS.find((p) => p.slug === slug)).filter(Boolean);
+  const items = PRODUCTS.filter((p) => Boolean(p.image));
 
-  const [activeIdx, setActiveIdx] = useState(9); // start centered on AZOTECH
+  const defaultIdx = Math.max(0, items.findIndex((p) => p.slug === 'azotech'));
+  const [activeIdx, setActiveIdx] = useState(defaultIdx);
   const dragStartX = useRef(null);
   const wheelLock = useRef(0);
 
@@ -193,6 +169,7 @@ export default function HeroScene() {
               if (abs > 4) return null;
 
               const isCenter = offset === 0;
+              const isNoBg = item.image?.includes('_nobg.png');
               const x = offset * 175;
               const y = offset * offset * 15 - (isCenter ? 16 : 0);
               const rotate = offset * 7.5;
@@ -203,7 +180,7 @@ export default function HeroScene() {
               return (
                 <motion.div
                   key={item.id}
-                  className={`agr-bottle-item ${isCenter ? 'is-center' : ''}`}
+                  className={`agr-bottle-item ${isCenter ? 'is-center' : ''} ${isNoBg ? 'is-nobg' : 'is-card'}`}
                   animate={{ x, y, rotate, scale, opacity }}
                   transition={{ type: 'spring', stiffness: 220, damping: 25, mass: 0.9 }}
                   style={{ zIndex }}
@@ -284,7 +261,9 @@ export default function HeroScene() {
                       <ArrowRight size={16} />
                     </Link>
                   </div>
-                  <div className="agr-drag-cue">{arcText.dragCue}</div>
+                  <div className="agr-drag-cue">
+                    {activeIdx + 1} / {total} • {arcText.dragCue}
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
