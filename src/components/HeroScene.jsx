@@ -20,10 +20,8 @@ export default function HeroScene() {
   const wheelLock = useRef(0);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-      const id = setTimeout(() => setShowBgVideo(true), 900);
-      return () => clearTimeout(id);
-    }
+    const id = setTimeout(() => setShowBgVideo(true), 250);
+    return () => clearTimeout(id);
   }, []);
 
   const total = items.length;
@@ -86,10 +84,10 @@ export default function HeroScene() {
             muted
             loop
             playsInline
-            preload="none"
+            preload="metadata"
             poster="/gallery/field-visit.webp"
           >
-            <source src="/videos/ccs-brand-mascot-reel.mp4" type="video/mp4" />
+            <source src="/videos/hero-bg.mp4" type="video/mp4" />
           </video>
         )}
         <div className="agr-hero-olive-overlay" />
