@@ -100,9 +100,11 @@ export function VerticalReelCard({ reel }) {
     }
   };
 
+  const reelTitle = reel.title[lang] || reel.title.en;
+
   return (
     <article className="ccs-reel-card">
-      <div className="ccs-reel-frame" onClick={togglePlay}>
+      <div className="ccs-reel-frame">
         <video
           ref={videoRef}
           preload="none"
@@ -115,20 +117,22 @@ export function VerticalReelCard({ reel }) {
         </video>
         {!playing && (
           <div className="ccs-reel-overlay">
-            <span className="ccs-reel-play-btn" aria-label="Play reel">
+            <button
+              type="button"
+              className="ccs-reel-play-btn"
+              onClick={togglePlay}
+              aria-label={`Play ${reelTitle}`}
+            >
               <Play size={22} fill="currentColor" />
-            </span>
+            </button>
           </div>
         )}
         {playing && (
           <button
             type="button"
             className="ccs-reel-pause-pill"
-            onClick={(e) => {
-              e.stopPropagation();
-              togglePlay();
-            }}
-            aria-label="Pause reel"
+            onClick={togglePlay}
+            aria-label={`Pause ${reelTitle}`}
           >
             <Pause size={13} />
           </button>

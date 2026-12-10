@@ -84,8 +84,9 @@ export default function HomePage({ onEnquire }) {
       <HeroScene />
 
       {/* Sleek 4-Column Advantage Highlight Bar */}
-      <motion.section className="ccs-adv-strip" {...revealProps}>
+      <motion.section className="ccs-adv-strip" aria-label="Chitra Crop Science Advantages" {...revealProps}>
         <div className="container">
+          <h2 className="ccs-sr-only">{t.sections.advTitle}</h2>
           <div className="ccs-grid-4">
             {hs.advBar.map((item, idx) => {
               const Icon = ADV_ICONS[idx] || Award;

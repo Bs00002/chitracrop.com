@@ -128,8 +128,17 @@ export default function HeroScene() {
                   animate={{ x, y, rotate, scale, opacity }}
                   transition={{ type: 'spring', stiffness: 220, damping: 25, mass: 0.9 }}
                   style={{ zIndex }}
+                  role={!isCenter ? 'button' : undefined}
+                  tabIndex={!isCenter ? 0 : undefined}
+                  aria-label={!isCenter ? `View ${item.name}` : undefined}
                   onClick={() => {
                     if (!isCenter) setActiveIdx(idx);
+                  }}
+                  onKeyDown={(e) => {
+                    if (!isCenter && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      setActiveIdx(idx);
+                    }
                   }}
                 >
                   <img
