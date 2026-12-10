@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, MessageCircle, ArrowDown, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, ArrowRight } from 'lucide-react';
 import { buildWhatsAppLink } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
@@ -75,7 +75,7 @@ export default function HeroScene() {
 
   return (
     <section className="agr-hero">
-      {/* Layer 1: Rich Olive-Green (#4A5D31) Looping Macro Sprout/Leaf Video Background */}
+      {/* Layer 1: Full-Clarity Looping Hero Video Background */}
       <div className="agr-hero-bg" aria-hidden="true">
         {showBgVideo && (
           <video
@@ -90,57 +90,14 @@ export default function HeroScene() {
             <source src="/videos/hero-bg.mp4" type="video/mp4" />
           </video>
         )}
-        <div className="agr-hero-olive-overlay" />
+        <div className="agr-hero-bottom-scrim" />
       </div>
 
-      {/* Layer 2: Foreground Editorial Content & Curved SVG Arc Slider */}
+      {/* Layer 2: Foreground Curved SVG Arc Slider */}
       <div className="agr-hero-fg">
-        <div className="container">
-          <div className="agr-hero-top">
-            <div className="agr-hero-head">
-              <h1 className="agr-hero-title">
-                {t.hero.titleLine1}{' '}
-                <span className="agr-hero-accent">{t.hero.titleAccent}</span>{' '}
-                {t.hero.titleLine3}
-              </h1>
-              <p className="agr-hero-sub">{t.hero.subtitle}</p>
-            </div>
-
-            <div className="agr-stamp-area">
-              <motion.div
-                className="agr-stamp"
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, ease: 'linear', duration: 20 }}
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 140 140" width="132" height="132">
-                  <defs>
-                    <path
-                      id="agrStampPath"
-                      d="M 70, 70 m -50, 0 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"
-                    />
-                  </defs>
-                  <circle cx="70" cy="70" r="64" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
-                  <text
-                    fill="#f4f8ed"
-                    fontSize="9.3"
-                    fontWeight="700"
-                    letterSpacing="1.6"
-                    fontFamily="var(--font-head)"
-                  >
-                    <textPath href="#agrStampPath" startOffset="0%">
-                      {arcText.stampText}
-                    </textPath>
-                  </text>
-                </svg>
-                <div className="agr-stamp-center">
-                  <ArrowDown size={18} />
-                </div>
-              </motion.div>
-              <span className="agr-scroll-cue">{arcText.scrollCue}</span>
-            </div>
-          </div>
-        </div>
+        <h1 className="ccs-sr-only">
+          {t.hero.titleLine1} {t.hero.titleAccent} {t.hero.titleLine3}
+        </h1>
 
         {/* Curved SVG Arc Product Slider */}
         <div
