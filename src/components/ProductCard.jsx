@@ -1,12 +1,17 @@
 import { Link } from 'react-router-dom';
 import { MessageCircle, ArrowRight } from 'lucide-react';
 import { COMPANY } from '../data/company';
+import { useLanguage } from '../context/LanguageContext';
+import { CATEGORY_HI } from '../data/translations';
 
 export default function ProductCard({ product, onEnquire }) {
+  const { lang, t } = useLanguage();
+  const catLabel = lang === 'hi' ? CATEGORY_HI[product.category] || product.category : product.category;
+
   return (
     <article className="ccs-prod-card">
       <Link to={`/product/${product.slug}`} className="ccs-prod-media" style={{ textDecoration: 'none' }}>
-        <span className="ccs-prod-badge">{product.category}</span>
+        <span className="ccs-prod-badge">{catLabel}</span>
         {product.image ? (
           <img src={product.image} alt={`${product.name} - Chitra Crop Science`} loading="lazy" />
         ) : (
@@ -44,7 +49,7 @@ export default function ProductCard({ product, onEnquire }) {
             className="btn btn-outline btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
           >
-            <span>Details</span>
+            <span>{t.product.details}</span>
             <ArrowRight size={14} />
           </Link>
           <button
@@ -54,7 +59,7 @@ export default function ProductCard({ product, onEnquire }) {
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
           >
             <MessageCircle size={14} />
-            <span>Enquire</span>
+            <span>{t.product.enquire}</span>
           </button>
         </div>
       </div>

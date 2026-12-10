@@ -2,22 +2,23 @@ import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, Phone, MessageCircle } from 'lucide-react';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
-
-const NAV_ITEMS = [
-  { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
-  { to: '/products', label: 'Products' },
-  { to: '/crop-solutions', label: 'Crop Finder' },
-  { to: '/resources', label: 'Knowledge' },
-  { to: '/gallery', label: 'Gallery' },
-  { to: '/testimonials', label: 'Reviews' },
-  { to: '/contact', label: 'Contact' },
-];
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { lang, setLang, t } = useLanguage();
+
+  const navItems = [
+    { to: '/', label: t.nav.home },
+    { to: '/about', label: t.nav.about },
+    { to: '/products', label: t.nav.products },
+    { to: '/crop-solutions', label: t.nav.cropFinder },
+    { to: '/gallery', label: t.nav.gallery },
+    { to: '/testimonials', label: t.nav.reviews },
+    { to: '/contact', label: t.nav.contact },
+  ];
 
   useEffect(() => {
     setMobileOpen(false);
@@ -29,19 +30,38 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const LangToggle = () => (
+    <div className="ccs-lang-toggle" role="group" aria-label="Language switch">
+      <button
+        type="button"
+        className={`ccs-lang-btn ${lang === 'en' ? 'active' : ''}`}
+        onClick={() => setLang('en')}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        className={`ccs-lang-btn ${lang === 'hi' ? 'active' : ''}`}
+        onClick={() => setLang('hi')}
+      >
+        हिंदी
+      </button>
+    </div>
+  );
+
   return (
     <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
       <div className="container">
         <div className="nav-inner">
           <Link to="/" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
             <img src={COMPANY.logo} alt={`${COMPANY.name} Logo`} style={{ height: 48, width: 'auto', objectFit: 'contain' }} />
-            <span style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: '0.98rem', color: 'var(--forest)', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
+            <span style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: '0.96rem', color: 'var(--forest)', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
               CHITRA CROP SCIENCE
             </span>
           </Link>
 
           <nav className="nav-links" aria-label="Primary Navigation">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -54,6 +74,7 @@ export default function Navbar() {
           </nav>
 
           <div className="nav-actions" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <LangToggle />
             <a
               href={COMPANY.contact.phoneHref}
               className="btn btn-outline btn-sm ccs-hide-tablet"
@@ -61,16 +82,6 @@ export default function Navbar() {
             >
               <Phone size={14} />
               <span>{COMPANY.contact.phoneFormatted}</span>
-            </a>
-            <a
-              href={buildWhatsAppLink('Hello Chitra Crop Science, I would like to enquire about your products.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}
-            >
-              <MessageCircle size={14} />
-              <span>WhatsApp</span>
             </a>
             <button
               type="button"
@@ -101,7 +112,10 @@ export default function Navbar() {
                 <X size={20} />
               </button>
             </div>
-            {NAV_ITEMS.map((item) => (
+            <div style={{ marginBottom: 8 }}>
+              <LangToggle />
+            </div>
+            {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -114,7 +128,7 @@ export default function Navbar() {
             ))}
             <hr style={{ border: 'none', borderTop: '1px solid var(--line)', margin: '10px 0' }} />
             <a href={COMPANY.contact.phoneHref} className="btn btn-outline btn-block">
-              Call: {COMPANY.contact.phoneFormatted}
+              {t.nav.call}: {COMPANY.contact.phoneFormatted}
             </a>
             <a
               href={buildWhatsAppLink('Hello Chitra Crop Science, I have a product enquiry.')}
@@ -122,7 +136,7 @@ export default function Navbar() {
               rel="noopener noreferrer"
               className="btn btn-primary btn-block"
             >
-              Enquire on WhatsApp
+              {t.nav.whatsapp}
             </a>
           </div>
         </div>

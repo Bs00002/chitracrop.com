@@ -18,13 +18,14 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import HeroScene from '../components/HeroScene';
-import ProductRing3D from '../components/ProductRing3D';
 import ProductCard from '../components/ProductCard';
 import { COMPANY, CATEGORIES, buildWhatsAppLink } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { CROP_SOLUTIONS } from '../data/crops';
 import { ARTICLES } from '../data/articles';
 import { MEDIA_PHOTOS } from '../data/media';
+import { useLanguage } from '../context/LanguageContext';
+import { CATEGORY_HI } from '../data/translations';
 
 const CAT_ICONS = {
   INSECTICIDE: Bug,
@@ -36,8 +37,10 @@ const CAT_ICONS = {
 
 export default function HomePage({ onEnquire }) {
   const [selectedCrop, setSelectedCrop] = useState(CROP_SOLUTIONS[0]);
+  const { lang, t } = useLanguage();
 
   const featuredProducts = PRODUCTS.filter((p) => p.featured).slice(0, 8);
+
   const reviews = ARTICLES.filter((a) => a.category === 'review');
   const socialGallery = MEDIA_PHOTOS.slice(0, 6);
 
@@ -53,11 +56,8 @@ export default function HomePage({ onEnquire }) {
         path="/"
       />
 
-      {/* Sunrise Hero with Floating Product Cards */}
+      {/* Agrumea-Style Editorial Hero with Curved SVG Arc Slider */}
       <HeroScene />
-
-      {/* 3D Interactive Product Ring Carousel */}
-      <ProductRing3D onEnquire={onEnquire} />
 
       {/* Company Introduction */}
       <section className="ccs-section">
@@ -81,8 +81,8 @@ export default function HomePage({ onEnquire }) {
               </div>
             </div>
             <div>
-              <span className="ccs-kicker">About Chitra Crop Science</span>
-              <h2 className="ccs-sec-title">Partnering With the Farmers Who Feed the Nation</h2>
+              <span className="ccs-kicker">{t.sections.aboutKicker}</span>
+              <h2 className="ccs-sec-title">{t.sections.aboutTitle}</h2>
               <p style={{ color: 'var(--muted)', lineHeight: 1.7, margin: '14px 0 18px' }}>
                 {COMPANY.story}
               </p>
@@ -102,10 +102,10 @@ export default function HomePage({ onEnquire }) {
               </div>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <Link to="/about" className="btn btn-primary">
-                  Read Our Story
+                  {t.sections.readStory}
                 </Link>
                 <Link to="/contact" className="btn btn-outline">
-                  Dealer &amp; Farmer Enquiry
+                  {t.sections.dealerEnquiry}
                 </Link>
               </div>
             </div>
@@ -118,20 +118,19 @@ export default function HomePage({ onEnquire }) {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">Product Divisions</span>
-              <h2 className="ccs-sec-title">Complete Agricultural Input Categories</h2>
-              <p className="ccs-sec-desc">
-                Explore our five specialized divisions covering every stage from seed treatment and soil carbon to flowering, pest defense, and harvest.
-              </p>
+              <span className="ccs-kicker">{t.sections.catKicker}</span>
+              <h2 className="ccs-sec-title">{t.sections.catTitle}</h2>
+              <p className="ccs-sec-desc">{t.sections.catDesc}</p>
             </div>
             <Link to="/products" className="btn btn-outline">
-              View All Categories
+              {t.sections.viewAllCats}
             </Link>
           </div>
 
           <div className="ccs-cat-grid">
             {CATEGORIES.map((cat) => {
               const Icon = CAT_ICONS[cat.id] || Sprout;
+              const catTitle = lang === 'hi' ? CATEGORY_HI[cat.id] || cat.shortName : cat.shortName;
               return (
                 <Link key={cat.id} to={`/products/${cat.slug}`} className="ccs-cat-card">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -141,13 +140,13 @@ export default function HomePage({ onEnquire }) {
                     <span className="pill-tag soft">{cat.badge}</span>
                   </div>
                   <h3 style={{ margin: '4px 0 0', fontFamily: 'var(--font-head)', fontSize: '1.12rem', color: 'var(--forest)' }}>
-                    {cat.shortName}
+                    {catTitle}
                   </h3>
                   <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.55, flex: 1 }}>
                     {cat.description}
                   </p>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.88rem', color: 'var(--green)' }}>
-                    <span>Browse {cat.shortName}</span>
+                    <span>{catTitle}</span>
                     <ArrowRight size={15} />
                   </div>
                 </Link>
@@ -162,14 +161,12 @@ export default function HomePage({ onEnquire }) {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">Farmer Favorites</span>
-              <h2 className="ccs-sec-title">Featured Chitra Formulations</h2>
-              <p className="ccs-sec-desc">
-                Proven flagship solutions trusted in pomegranate, groundnut, cotton, cumin, wheat, and vegetable belts.
-              </p>
+              <span className="ccs-kicker">{t.sections.featKicker}</span>
+              <h2 className="ccs-sec-title">{t.sections.featTitle}</h2>
+              <p className="ccs-sec-desc">{t.sections.featDesc}</p>
             </div>
             <Link to="/products" className="btn btn-primary">
-              Browse Full Catalogue (147)
+              {t.sections.browseAll}
             </Link>
           </div>
 
@@ -186,14 +183,12 @@ export default function HomePage({ onEnquire }) {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">Crop Finder</span>
-              <h2 className="ccs-sec-title">Crop Solutions &amp; Recommended Inputs</h2>
-              <p className="ccs-sec-desc">
-                Select a crop to view its common field challenges and matching Chitra Crop Science formulations.
-              </p>
+              <span className="ccs-kicker">{t.sections.cropKicker}</span>
+              <h2 className="ccs-sec-title">{t.sections.cropTitle}</h2>
+              <p className="ccs-sec-desc">{t.sections.cropDesc}</p>
             </div>
             <Link to="/crop-solutions" className="btn btn-outline">
-              All Crop Schedules
+              {t.sections.allCrops}
             </Link>
           </div>
 
@@ -242,8 +237,8 @@ export default function HomePage({ onEnquire }) {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">Why Farmers Trust Us</span>
-              <h2 className="ccs-sec-title">The Chitra Crop Science Advantage</h2>
+              <span className="ccs-kicker">{t.sections.advKicker}</span>
+              <h2 className="ccs-sec-title">{t.sections.advTitle}</h2>
             </div>
           </div>
 
@@ -273,14 +268,12 @@ export default function HomePage({ onEnquire }) {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">Documented Field Proof</span>
-              <h2 className="ccs-sec-title">Verified Farmer Reviews &amp; Field Videos</h2>
-              <p className="ccs-sec-desc">
-                Real orchard and field reviews from progressive growers across Rajasthan and Gujarat.
-              </p>
+              <span className="ccs-kicker">{t.sections.revKicker}</span>
+              <h2 className="ccs-sec-title">{t.sections.revTitle}</h2>
+              <p className="ccs-sec-desc">{t.sections.revDesc}</p>
             </div>
             <Link to="/testimonials" className="btn btn-outline">
-              All Farmer Reviews
+              {t.sections.allReviews}
             </Link>
           </div>
 
@@ -323,8 +316,8 @@ export default function HomePage({ onEnquire }) {
         <div className="container">
           <div className="ccs-sec-head">
             <div>
-              <span className="ccs-kicker">Connect With Us</span>
-              <h2 className="ccs-sec-title">Social Media &amp; Field Highlights</h2>
+              <span className="ccs-kicker">{t.sections.socialKicker}</span>
+              <h2 className="ccs-sec-title">{t.sections.socialTitle}</h2>
               <p className="ccs-sec-desc">
                 Follow Chitra Crop Science on Instagram, Facebook, and LinkedIn for seasonal crop advisories, product launches, and farmer stories.
               </p>
@@ -377,7 +370,7 @@ export default function HomePage({ onEnquire }) {
           </div>
           <div style={{ textAlign: 'center', marginTop: 26 }}>
             <Link to="/gallery" className="btn btn-primary">
-              Open Full Media &amp; Video Gallery
+              {t.sections.fullGallery}
             </Link>
           </div>
         </div>
@@ -401,13 +394,13 @@ export default function HomePage({ onEnquire }) {
           >
             <div style={{ maxWidth: 620 }}>
               <span style={{ color: 'var(--lime)', fontWeight: 700, fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                Direct Farmer &amp; Dealer Support
+                {t.sections.ctaKicker}
               </span>
               <h2 style={{ margin: '8px 0 10px', fontFamily: 'var(--font-head)', fontSize: 'clamp(1.5rem, 2.8vw, 2.2rem)', color: '#fff' }}>
-                Need Crop Recommendations or Dealership Information?
+                {t.sections.ctaTitle}
               </h2>
               <p style={{ margin: 0, color: 'rgba(255,255,255,0.85)', lineHeight: 1.6 }}>
-                Connect with our Ahmedabad head office and field agronomy team via WhatsApp, phone, or email for product availability, dosage guidance, and distributor enquiries.
+                {t.sections.ctaDesc}
               </p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -418,7 +411,7 @@ export default function HomePage({ onEnquire }) {
                 className="btn btn-primary btn-lg"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
               >
-                <MessageCircle size={18} /> WhatsApp Now
+                <MessageCircle size={18} /> {t.sections.whatsappNow}
               </a>
               <a
                 href={COMPANY.contact.phoneHref}

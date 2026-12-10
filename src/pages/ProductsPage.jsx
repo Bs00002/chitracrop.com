@@ -5,8 +5,11 @@ import SEO from '../components/SEO';
 import ProductCard from '../components/ProductCard';
 import { CATEGORIES } from '../data/company';
 import { PRODUCTS } from '../data/products';
+import { useLanguage } from '../context/LanguageContext';
+import { CATEGORY_HI } from '../data/translations';
 
 export default function ProductsPage({ onEnquire }) {
+  const { lang, t } = useLanguage();
   const { category } = useParams();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -83,7 +86,7 @@ export default function ProductsPage({ onEnquire }) {
                     to={`/products/${cat.slug}`}
                     className={`ccs-pill ${activeCategoryObj?.id === cat.id ? 'active' : ''}`}
                   >
-                    {cat.shortName} ({count})
+                    {lang === 'hi' ? CATEGORY_HI[cat.id] || cat.shortName : cat.shortName} ({count})
                   </Link>
                 );
               })}
@@ -95,7 +98,7 @@ export default function ProductsPage({ onEnquire }) {
                 type="search"
                 className="ccs-search-input"
                 style={{ paddingLeft: 38 }}
-                placeholder="Search product, technical, crop..."
+                placeholder={t.product.searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search products"

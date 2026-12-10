@@ -53,7 +53,6 @@ export default function Footer() {
               <li><Link to="/about">About Chitra Crop Science</Link></li>
               <li><Link to="/products">All Products (147)</Link></li>
               <li><Link to="/crop-solutions">Crop Finder</Link></li>
-              <li><Link to="/resources">Knowledge Centre</Link></li>
               <li><Link to="/gallery">Media &amp; Gallery</Link></li>
               <li><Link to="/testimonials">Farmer Reviews</Link></li>
               <li><Link to="/contact">Contact &amp; Enquiry</Link></li>
