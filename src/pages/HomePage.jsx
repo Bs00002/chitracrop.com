@@ -111,6 +111,34 @@ export default function HomePage({ onEnquire, onOpenBrochure }) {
         </div>
       </motion.section>
 
+      {/* Home Page 16:9 Showcase Video */}
+      <motion.section className="ccs-section" style={{ paddingBottom: 16 }} {...revealProps}>
+        <div className="container">
+          <div
+            style={{
+              borderRadius: 24,
+              overflow: 'hidden',
+              border: '1px solid var(--line)',
+              boxShadow: 'var(--shadow)',
+              background: '#0b190d',
+            }}
+          >
+            <video
+              controls
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster="/gallery/field-visit.webp"
+              style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }}
+            >
+              <source src="/videos/home-showcase.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </motion.section>
+
       {/* Unified Crop Solutions & Flagship Formulations */}
       <motion.section className="ccs-section" {...revealProps}>
         <div className="container">
