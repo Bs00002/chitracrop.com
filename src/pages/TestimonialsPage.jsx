@@ -22,48 +22,21 @@ export default function TestimonialsPage() {
 
       <section className="ccs-page-hero">
         <div className="container">
-          <span className="ccs-kicker" style={{ color: 'var(--lime)' }}>
-            {lang === 'hi' ? 'प्रमाणित खेत अनुभव' : 'Authentic Field Feedback'}
-          </span>
           <h1>{lang === 'hi' ? 'किसान समीक्षाएं और फील्ड वीडियो' : 'Farmer Reviews & Field Reports'}</h1>
           <p>
             {lang === 'hi'
               ? 'CCS-303, Flower Plus और CCS-CARB ULTRA का उपयोग करने वाले प्रगतिशील किसानों के वास्तविक वीडियो और खेत रिपोर्ट।'
-              : 'Documented field inspections and vertical farmer reels from progressive growers using CCS-303, Flower Plus, and CCS-CARB ULTRA.'}
+              : 'Documented field inspections and farmer reels from progressive growers using CCS-303, Flower Plus, and CCS-CARB ULTRA.'}
           </p>
         </div>
       </section>
 
-      {/* Section A: Horizontal Farmer Field Reports (16:9) */}
       <section className="ccs-section">
         <div className="container">
-          <div className="ccs-sec-head">
-            <div>
-              <span className="ccs-kicker">{lang === 'hi' ? 'खेत से सीधे परिणाम' : 'On-Ground Results'}</span>
-              <h2 className="ccs-sec-title">
-                {lang === 'hi' ? 'प्रमाणित किसान खेत निरीक्षण' : 'Verified Farmer Field Inspections'}
-              </h2>
-            </div>
-          </div>
-
-          <div className="ccs-grid-2">
+          <div className="ccs-grid-2" style={{ marginBottom: 40 }}>
             {FIELD_REPORTS.map((rep) => (
               <FieldReportCard key={rep.id} report={rep} onOpenReport={setActiveReport} />
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section B: Vertical Farmer Reels (9:16) */}
-      <section className="ccs-section ccs-section-alt">
-        <div className="container">
-          <div className="ccs-sec-head">
-            <div>
-              <span className="ccs-kicker">{lang === 'hi' ? 'किसान अनुभव वीडियो' : 'Video Testimonials'}</span>
-              <h2 className="ccs-sec-title">
-                {lang === 'hi' ? 'किसानों की सफलता की कहानियाँ' : 'Farmer Success Stories & Product Reels'}
-              </h2>
-            </div>
           </div>
 
           <div className="ccs-reels-grid">
