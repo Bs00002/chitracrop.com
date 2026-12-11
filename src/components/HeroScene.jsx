@@ -25,14 +25,11 @@ export default function HeroScene() {
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 640);
     window.addEventListener('resize', onResize, { passive: true });
-    if (window.innerWidth >= 768) {
-      const id = setTimeout(() => setShowBgVideo(true), 250);
-      return () => {
-        clearTimeout(id);
-        window.removeEventListener('resize', onResize);
-      };
-    }
-    return () => window.removeEventListener('resize', onResize);
+    const id = setTimeout(() => setShowBgVideo(true), 150);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   const total = items.length;
@@ -88,6 +85,14 @@ export default function HeroScene() {
     <section className="agr-hero">
       {/* Layer 1: Full-Clarity Looping Hero Video Background */}
       <div className="agr-hero-bg" aria-hidden="true">
+        <img
+          src="/gallery/field-visit.webp"
+          alt=""
+          className="agr-hero-video"
+          width={1280}
+          height={720}
+          style={{ position: 'absolute', inset: 0 }}
+        />
         {showBgVideo && (
           <video
             className="agr-hero-video"
@@ -95,13 +100,14 @@ export default function HeroScene() {
             muted
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             poster="/gallery/field-visit.webp"
+            style={{ position: 'relative', zIndex: 1 }}
           >
             <source src="/videos/home-showcase.mp4" type="video/mp4" />
           </video>
         )}
-        <div className="agr-hero-bottom-scrim" />
+        <div className="agr-hero-bottom-scrim" style={{ zIndex: 2 }} />
       </div>
 
       {/* Layer 2: Foreground Curved SVG Arc Slider */}
