@@ -1891,3 +1891,13 @@ body {
     max-height: 380px;
   }
 }
+
+/* Clean, Crisp Footer Visibility (No Cluttered Underlines) */
+.footer a {
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer a:hover {
+  color: var(--lime) !important;
+}

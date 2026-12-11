@@ -81,12 +81,12 @@ export default function Footer() {
               {lang === 'hi' ? 'त्वरित लिंक' : 'Quick Links'}
             </h2>
             <ul>
-              <li><Link to="/about">{lang === 'hi' ? 'हमारे बारे में' : 'About Chitra Crop Science'}</Link></li>
-              <li><Link to="/products">{lang === 'hi' ? 'सभी उत्पाद (147)' : 'All Products (147)'}</Link></li>
+              <li><Link to="/about">{lang === 'hi' ? 'हमारे बारे में' : 'About Us'}</Link></li>
+              <li><Link to="/products">{lang === 'hi' ? 'सभी उत्पाद' : 'Products'}</Link></li>
               <li><Link to="/crop-solutions">{lang === 'hi' ? 'फसल समाधान' : 'Crop Finder'}</Link></li>
-              <li><Link to="/gallery">{lang === 'hi' ? 'मीडिया और गैलरी' : 'Media & Gallery'}</Link></li>
+              <li><Link to="/gallery">{lang === 'hi' ? 'मीडिया और गैलरी' : 'Gallery'}</Link></li>
               <li><Link to="/testimonials">{lang === 'hi' ? 'किसान समीक्षाएं' : 'Farmer Reviews'}</Link></li>
-              <li><Link to="/contact">{lang === 'hi' ? 'संपर्क और पूछताछ' : 'Contact & Enquiry'}</Link></li>
+              <li><Link to="/contact">{lang === 'hi' ? 'संपर्क करें' : 'Contact Us'}</Link></li>
             </ul>
           </div>
 
@@ -107,20 +107,27 @@ export default function Footer() {
             <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>
               {lang === 'hi' ? 'कार्यालय, प्लांट और संपर्क' : 'Offices, Plant & Contact'}
             </h2>
-            <div style={{ display: 'grid', gap: 11, fontSize: '0.84rem', lineHeight: 1.5 }}>
+            <div style={{ display: 'grid', gap: 12, fontSize: '0.86rem', lineHeight: 1.55 }}>
               {COMPANY.locations.map((loc) => (
-                <a key={loc.id} href={loc.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', color: 'rgba(255,255,255,0.82)' }}>
+                <a
+                  key={loc.id}
+                  href={loc.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'flex', gap: 8, alignItems: 'flex-start', color: 'rgba(255,255,255,0.9)', textDecoration: 'none' }}
+                >
                   <MapPin size={15} style={{ color: 'var(--lime)', flexShrink: 0, marginTop: 3 }} />
                   <span>
-                    <strong style={{ color: '#fff' }}>{loc.label[lang] || loc.label.en}:</strong> {loc.address}
+                    <strong style={{ color: 'var(--lime)' }}>{loc.label[lang] || loc.label.en}:</strong>{' '}
+                    <span style={{ color: 'rgba(255,255,255,0.88)' }}>{loc.address}</span>
                   </span>
                 </a>
               ))}
-              <a href={COMPANY.contact.phoneHref} style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'rgba(255,255,255,0.9)', fontWeight: 600 }}>
+              <a href={COMPANY.contact.phoneHref} style={{ display: 'flex', gap: 8, alignItems: 'center', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>
                 <Phone size={15} style={{ color: 'var(--lime)', flexShrink: 0 }} />
                 <span>{COMPANY.contact.phoneFormatted}</span>
               </a>
-              <a href={`mailto:${COMPANY.contact.email}`} style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'rgba(255,255,255,0.82)' }}>
+              <a href={`mailto:${COMPANY.contact.email}`} style={{ display: 'flex', gap: 8, alignItems: 'center', color: '#fff', textDecoration: 'none' }}>
                 <Mail size={15} style={{ color: 'var(--lime)', flexShrink: 0 }} />
                 <span>{COMPANY.contact.email}</span>
               </a>

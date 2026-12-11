@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import ProductCard from '../components/ProductCard';
 import { CROP_SOLUTIONS } from '../data/crops';
@@ -54,12 +53,6 @@ export default function CropSolutionsPage({ onEnquire }) {
               </div>
             );
           })}
-
-          <div style={{ textAlign: 'center' }}>
-            <Link to="/products" className="btn btn-primary btn-lg">
-              Explore All 147 Products
-            </Link>
-          </div>
         </div>
       </section>
     </main>
