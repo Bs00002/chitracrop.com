@@ -6,6 +6,41 @@ export const COMPANY = {
   founder: 'Jethu Dan',
   domain: 'https://chitracropscience.in',
   logo: '/images/logo.png',
+  brochurePdf: '/chitra-crop-science-catalogue.pdf',
+  credentials: {
+    gstin: '24AARFC8181B1ZF',
+    gstinNote: { en: 'Verified Regular Taxpayer — Gujarat', hi: 'प्रमाणित नियमित करदाता — गुजरात' },
+    udyam: 'UDYAM-GJ-01-0276517',
+    udyamNote: { en: 'Registered Manufacturing Enterprise', hi: 'पंजीकृत विनिर्माण उद्यम' },
+    iso: 'ISO 9001:2015 Certified Company',
+    isoNote: { en: 'Quality Management Standard', hi: 'गुणवत्ता प्रबंधन मानक' },
+  },
+  locations: [
+    {
+      id: 'corporate',
+      label: { en: 'Principal Corporate Office', hi: 'मुख्य कॉर्पोरेट कार्यालय' },
+      address:
+        'B/904, 9th Floor, Titanium Square, Thaltej Cross Road, Near BMW Showroom, S.G. Highway, Ahmedabad, Gujarat – 380054',
+      mapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=B%2F904%2C+Titanium+Square%2C+Thaltej+Cross+Road%2C+S+G+Highway%2C+Thaltej%2C+Ahmedabad%2C+Gujarat+380054%2C+India',
+    },
+    {
+      id: 'plant',
+      label: { en: 'Manufacturing Plant', hi: 'विनिर्माण संयंत्र (फैक्ट्री)' },
+      address:
+        'Sub-Plot No. 1 & 2, Ajanta Industrial Estate, Survey No. 177 Paiki 78/1 & 78/2, Vasna Iyava, Sanand GIDC, Ahmedabad, Gujarat – 382170',
+      mapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=Ajanta+Industrial+Estate+Vasna+Iyava+Sanand+GIDC+Ahmedabad+Gujarat+382170',
+    },
+    {
+      id: 'dispatch',
+      label: { en: 'Dispatch & Godown Unit', hi: 'डिस्पैच और गोदाम इकाई' },
+      address:
+        '175, Sahajanand Estate, Matra Chhaya, Behind Lalji Mulji Transport, Nr. Sarkhej Char Rasta, Ahmedabad, Gujarat – 382210',
+      mapsUrl:
+        'https://www.google.com/maps/search/?api=1&query=175+Sahajanand+Estate+Sarkhej+Char+Rasta+Ahmedabad+Gujarat+382210',
+    },
+  ],
   aboutSummary:
     'Committed to Indian agriculture under the leadership of Jethu Dan since 2008. Chitra Crop Science is a trusted Indian agribusiness manufacturer specializing in biological crop defense, bio-fertilizers, organic soil carbon, insecticides, fungicides, herbicides, and plant growth regulators across Gujarat, Rajasthan, and India.',
   story:

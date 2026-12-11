@@ -16,6 +16,7 @@ import {
   Instagram,
   Facebook,
   Linkedin,
+  FileDown,
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import HeroScene from '../components/HeroScene';
@@ -118,14 +119,25 @@ export default function HomePage({ onEnquire }) {
               <span className="ccs-kicker">{hs.unifiedKicker}</span>
               <h2 className="ccs-sec-title">{hs.unifiedTitle}</h2>
             </div>
-            <Link
-              to="/products"
-              className="btn btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
-            >
-              <span>{hs.exploreCatalogue}</span>
-              <ArrowRight size={16} />
-            </Link>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <a
+                href={COMPANY.brochurePdf}
+                download="Chitra-Crop-Science-Catalogue.pdf"
+                className="btn btn-outline"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              >
+                <FileDown size={16} />
+                <span>{lang === 'hi' ? 'कैटलॉग PDF डाउनलोड करें' : 'Download Product Brochure (PDF)'}</span>
+              </a>
+              <Link
+                to="/products"
+                className="btn btn-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              >
+                <span>{hs.exploreCatalogue}</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
 
           <div className="ccs-pill-row" style={{ marginBottom: 22 }}>

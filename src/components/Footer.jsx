@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Instagram, Facebook, Linkedin, ExternalLink } from 'lucide-react';
+import { Phone, Mail, MapPin, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck } from 'lucide-react';
 import { COMPANY, CATEGORIES } from '../data/company';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { lang } = useLanguage();
 
   return (
     <footer className="footer" style={{ position: 'relative', background: 'var(--night)', color: 'rgba(255,255,255,0.85)', paddingTop: 92, paddingBottom: 32, marginTop: 64 }}>
@@ -18,6 +20,8 @@ export default function Footer() {
               <img
                 src={COMPANY.logo}
                 alt={COMPANY.name}
+                width={56}
+                height={56}
                 style={{ height: 56, width: 'auto', background: '#fff', borderRadius: 12, padding: 5 }}
               />
               <div>
@@ -27,9 +31,35 @@ export default function Footer() {
                 <div style={{ fontSize: '0.8rem', color: 'var(--lime)' }}>{COMPANY.tagline}</div>
               </div>
             </Link>
-            <p style={{ fontSize: '0.88rem', lineHeight: 1.55, color: 'rgba(255,255,255,0.78)', margin: '0 0 16px' }}>
-              Trusted Indian agri-input manufacturer since {COMPANY.foundedYear} — biological crop defense, plant nutrition &amp; crop protection.
+            <p style={{ fontSize: '0.88rem', lineHeight: 1.55, color: 'rgba(255,255,255,0.78)', margin: '0 0 14px' }}>
+              {lang === 'hi'
+                ? `${COMPANY.foundedYear} से विश्वसनीय भारतीय कृषि-इनपुट निर्माता — जैविक सुरक्षा, पौध पोषण और फसल संरक्षण।`
+                : `Trusted Indian agri-input manufacturer since ${COMPANY.foundedYear} — biological crop defense, plant nutrition & crop protection.`}
             </p>
+
+            {/* Verified Corporate & Manufacturing Credentials */}
+            <div
+              style={{
+                background: 'rgba(255,255,255,0.07)',
+                border: '1px solid rgba(166,217,74,0.32)',
+                borderRadius: 14,
+                padding: '10px 12px',
+                marginBottom: 16,
+                fontSize: '0.78rem',
+                lineHeight: 1.55,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--lime)', fontWeight: 700, marginBottom: 4 }}>
+                <ShieldCheck size={14} />
+                <span>
+                  {lang === 'hi' ? 'प्रमाणित कॉर्पोरेट और विनिर्माण विवरण' : 'Verified Corporate & Manufacturing Credentials'}
+                </span>
+              </div>
+              <div>GSTIN: <strong>{COMPANY.credentials.gstin}</strong></div>
+              <div>Udyam MSME: <strong>{COMPANY.credentials.udyam}</strong></div>
+              <div>{COMPANY.credentials.iso}</div>
+            </div>
+
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <a href={COMPANY.socials.instagram} target="_blank" rel="noopener noreferrer" className="ccs-pill" style={{ background: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.18)', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <Instagram size={14} /> Instagram
@@ -47,19 +77,23 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>Quick Links</h2>
+            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>
+              {lang === 'hi' ? 'त्वरित लिंक' : 'Quick Links'}
+            </h2>
             <ul>
-              <li><Link to="/about">About Chitra Crop Science</Link></li>
-              <li><Link to="/products">All Products (147)</Link></li>
-              <li><Link to="/crop-solutions">Crop Finder</Link></li>
-              <li><Link to="/gallery">Media &amp; Gallery</Link></li>
-              <li><Link to="/testimonials">Farmer Reviews</Link></li>
-              <li><Link to="/contact">Contact &amp; Enquiry</Link></li>
+              <li><Link to="/about">{lang === 'hi' ? 'हमारे बारे में' : 'About Chitra Crop Science'}</Link></li>
+              <li><Link to="/products">{lang === 'hi' ? 'सभी उत्पाद (147)' : 'All Products (147)'}</Link></li>
+              <li><Link to="/crop-solutions">{lang === 'hi' ? 'फसल समाधान' : 'Crop Finder'}</Link></li>
+              <li><Link to="/gallery">{lang === 'hi' ? 'मीडिया और गैलरी' : 'Media & Gallery'}</Link></li>
+              <li><Link to="/testimonials">{lang === 'hi' ? 'किसान समीक्षाएं' : 'Farmer Reviews'}</Link></li>
+              <li><Link to="/contact">{lang === 'hi' ? 'संपर्क और पूछताछ' : 'Contact & Enquiry'}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>Product Divisions</h2>
+            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>
+              {lang === 'hi' ? 'उत्पाद श्रेणियां' : 'Product Divisions'}
+            </h2>
             <ul>
               {CATEGORIES.map((cat) => (
                 <li key={cat.id}>
@@ -70,23 +104,25 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>Head Office &amp; Contact</h2>
-            <div style={{ display: 'grid', gap: 12, fontSize: '0.9rem', lineHeight: 1.55 }}>
-              <a href={COMPANY.address.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'rgba(255,255,255,0.82)' }}>
-                <MapPin size={17} style={{ color: 'var(--lime)', flexShrink: 0, marginTop: 3 }} />
-                <span>{COMPANY.address.full}</span>
-              </a>
-              <a href={COMPANY.contact.phoneHref} style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'rgba(255,255,255,0.82)' }}>
-                <Phone size={16} style={{ color: 'var(--lime)', flexShrink: 0 }} />
+            <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>
+              {lang === 'hi' ? 'कार्यालय, प्लांट और संपर्क' : 'Offices, Plant & Contact'}
+            </h2>
+            <div style={{ display: 'grid', gap: 11, fontSize: '0.84rem', lineHeight: 1.5 }}>
+              {COMPANY.locations.map((loc) => (
+                <a key={loc.id} href={loc.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', color: 'rgba(255,255,255,0.82)' }}>
+                  <MapPin size={15} style={{ color: 'var(--lime)', flexShrink: 0, marginTop: 3 }} />
+                  <span>
+                    <strong style={{ color: '#fff' }}>{loc.label[lang] || loc.label.en}:</strong> {loc.address}
+                  </span>
+                </a>
+              ))}
+              <a href={COMPANY.contact.phoneHref} style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'rgba(255,255,255,0.9)', fontWeight: 600 }}>
+                <Phone size={15} style={{ color: 'var(--lime)', flexShrink: 0 }} />
                 <span>{COMPANY.contact.phoneFormatted}</span>
               </a>
-              <a href={`mailto:${COMPANY.contact.email}`} style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'rgba(255,255,255,0.82)' }}>
-                <Mail size={16} style={{ color: 'var(--lime)', flexShrink: 0 }} />
+              <a href={`mailto:${COMPANY.contact.email}`} style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'rgba(255,255,255,0.82)' }}>
+                <Mail size={15} style={{ color: 'var(--lime)', flexShrink: 0 }} />
                 <span>{COMPANY.contact.email}</span>
-              </a>
-              <a href={`mailto:${COMPANY.contact.secondaryEmail}`} style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'rgba(255,255,255,0.82)' }}>
-                <Mail size={16} style={{ color: 'var(--lime)', flexShrink: 0 }} />
-                <span>{COMPANY.contact.secondaryEmail}</span>
               </a>
             </div>
           </div>

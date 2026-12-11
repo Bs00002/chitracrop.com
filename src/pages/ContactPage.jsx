@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Phone, Mail, MapPin, MessageCircle, Instagram, Facebook, Linkedin, ExternalLink } from 'lucide-react';
 import SEO from '../components/SEO';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ContactPage() {
+  const { lang } = useLanguage();
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -41,10 +43,14 @@ export default function ContactPage() {
 
       <section className="ccs-page-hero">
         <div className="container">
-          <span className="ccs-kicker" style={{ color: 'var(--lime)' }}>Get In Touch</span>
-          <h1>Contact {COMPANY.name}</h1>
+          <span className="ccs-kicker" style={{ color: 'var(--lime)' }}>
+            {lang === 'hi' ? 'संपर्क करें' : 'Get In Touch'}
+          </span>
+          <h1>{lang === 'hi' ? 'चित्रा क्रॉप साइंस से संपर्क करें' : `Contact ${COMPANY.name}`}</h1>
           <p>
-            Reach our Ahmedabad headquarters for product guidance, farmer support, bulk orders, and authorized dealership enquiries.
+            {lang === 'hi'
+              ? 'उत्पाद जानकारी, किसान सहायता, थोक ऑर्डर और अधिकृत डीलरशिप पूछताछ के लिए हमारे अहमदाबाद कार्यालय से जुड़ें।'
+              : 'Reach our Ahmedabad corporate office, manufacturing plant, and dispatch unit for product guidance, bulk orders, and dealership enquiries.'}
           </p>
         </div>
       </section>
@@ -52,36 +58,44 @@ export default function ContactPage() {
       <section className="ccs-section">
         <div className="container">
           <div className="ccs-grid-2" style={{ gap: 32, alignItems: 'start' }}>
-            {/* Contact Info */}
+            {/* Registered Locations & Official Contact Info */}
             <div style={{ display: 'grid', gap: 18 }}>
               <div className="ccs-card">
                 <h2 style={{ margin: '0 0 16px', fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '1.3rem' }}>
-                  Official Contact Details
+                  {lang === 'hi' ? 'पंजीकृत पते और संपर्क विवरण' : 'Registered Locations & Contact'}
                 </h2>
 
                 <div style={{ display: 'grid', gap: 16 }}>
-                  <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                    <MapPin size={20} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
-                    <div>
-                      <strong style={{ display: 'block', color: 'var(--forest)' }}>Head Office</strong>
-                      <span style={{ color: 'var(--muted)', lineHeight: 1.55 }}>{COMPANY.address.full}</span>
-                      <div style={{ marginTop: 6 }}>
-                        <a
-                          href={COMPANY.address.mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: 'var(--green)', fontWeight: 700, fontSize: '0.88rem' }}
-                        >
-                          Open in Google Maps →
-                        </a>
+                  {COMPANY.locations.map((loc) => (
+                    <div key={loc.id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', borderBottom: '1px solid var(--line)', paddingBottom: 12 }}>
+                      <MapPin size={20} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
+                      <div>
+                        <strong style={{ display: 'block', color: 'var(--forest)' }}>
+                          {loc.label[lang] || loc.label.en}
+                        </strong>
+                        <span style={{ color: 'var(--muted)', lineHeight: 1.55, fontSize: '0.92rem' }}>
+                          {loc.address}
+                        </span>
+                        <div style={{ marginTop: 4 }}>
+                          <a
+                            href={loc.mapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: 'var(--green)', fontWeight: 700, fontSize: '0.84rem' }}
+                          >
+                            {lang === 'hi' ? 'Google Maps में खोलें →' : 'Open in Google Maps →'}
+                          </a>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ))}
 
                   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                     <Phone size={20} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
                     <div>
-                      <strong style={{ display: 'block', color: 'var(--forest)' }}>Phone / WhatsApp</strong>
+                      <strong style={{ display: 'block', color: 'var(--forest)' }}>
+                        {lang === 'hi' ? 'फ़ोन / व्हाट्सएप' : 'Phone / WhatsApp'}
+                      </strong>
                       <a href={COMPANY.contact.phoneHref} style={{ color: 'var(--ink)', fontWeight: 600 }}>
                         {COMPANY.contact.phoneFormatted}
                       </a>
@@ -91,7 +105,9 @@ export default function ContactPage() {
                   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                     <Mail size={20} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
                     <div>
-                      <strong style={{ display: 'block', color: 'var(--forest)' }}>Email</strong>
+                      <strong style={{ display: 'block', color: 'var(--forest)' }}>
+                        {lang === 'hi' ? 'ईमेल' : 'Email'}
+                      </strong>
                       <div>
                         <a href={`mailto:${COMPANY.contact.email}`} style={{ color: 'var(--ink)', fontWeight: 600 }}>
                           {COMPANY.contact.email}
@@ -114,21 +130,21 @@ export default function ContactPage() {
                     className="btn btn-primary"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
                   >
-                    <MessageCircle size={17} /> Chat on WhatsApp
+                    <MessageCircle size={17} /> {lang === 'hi' ? 'व्हाट्सएप करें' : 'Chat on WhatsApp'}
                   </a>
                   <a
                     href={`mailto:${COMPANY.contact.email}`}
                     className="btn btn-outline"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
                   >
-                    <Mail size={17} /> Send Email
+                    <Mail size={17} /> {lang === 'hi' ? 'ईमेल भेजें' : 'Send Email'}
                   </a>
                 </div>
               </div>
 
               <div className="ccs-card">
                 <h3 style={{ margin: '0 0 12px', fontFamily: 'var(--font-head)', color: 'var(--forest)' }}>
-                  Official Social Channels
+                  {lang === 'hi' ? 'आधिकारिक सोशल चैनल' : 'Official Social Channels'}
                 </h3>
                 <div className="ccs-pill-row">
                   <a href={COMPANY.socials.instagram} target="_blank" rel="noopener noreferrer" className="ccs-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -150,25 +166,27 @@ export default function ContactPage() {
             {/* Enquiry Form */}
             <div className="ccs-card">
               <h2 style={{ margin: '0 0 6px', fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '1.3rem' }}>
-                Send an Enquiry
+                {lang === 'hi' ? 'पूछताछ भेजें' : 'Send an Enquiry'}
               </h2>
               <p style={{ margin: '0 0 20px', color: 'var(--muted)', fontSize: '0.92rem' }}>
-                Submit your requirement below to connect directly with our WhatsApp support desk.
+                {lang === 'hi'
+                  ? 'हमारी व्हाट्सएप सहायता टीम से सीधे जुड़ने के लिए अपनी जानकारी भरें।'
+                  : 'Submit your requirement below to connect directly with our WhatsApp support desk.'}
               </p>
 
               <form onSubmit={handleSubmit}>
                 <div className="ccs-field">
-                  <label htmlFor="c-name">Full Name *</label>
+                  <label htmlFor="c-name">{lang === 'hi' ? 'पूरा नाम *' : 'Full Name *'}</label>
                   <input
                     id="c-name"
                     required
-                    placeholder="Enter your name"
+                    placeholder={lang === 'hi' ? 'अपना नाम लिखें' : 'Enter your name'}
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
                 </div>
                 <div className="ccs-field">
-                  <label htmlFor="c-phone">Mobile / WhatsApp Number *</label>
+                  <label htmlFor="c-phone">{lang === 'hi' ? 'मोबाइल / व्हाट्सएप नंबर *' : 'Mobile / WhatsApp Number *'}</label>
                   <input
                     id="c-phone"
                     required
@@ -178,7 +196,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="ccs-field">
-                  <label htmlFor="c-email">Email Address</label>
+                  <label htmlFor="c-email">{lang === 'hi' ? 'ईमेल पता' : 'Email Address'}</label>
                   <input
                     id="c-email"
                     type="email"
@@ -188,7 +206,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="ccs-field">
-                  <label htmlFor="c-city">Village / City / State</label>
+                  <label htmlFor="c-city">{lang === 'hi' ? 'गांव / शहर / राज्य' : 'Village / City / State'}</label>
                   <input
                     id="c-city"
                     placeholder="e.g. Ahmedabad, Gujarat"
@@ -197,32 +215,32 @@ export default function ContactPage() {
                   />
                 </div>
                 <div className="ccs-field">
-                  <label htmlFor="c-type">Enquiry Type</label>
+                  <label htmlFor="c-type">{lang === 'hi' ? 'पूछताछ का विषय' : 'Enquiry Type'}</label>
                   <select
                     id="c-type"
                     value={form.enquiryType}
                     onChange={(e) => setForm({ ...form, enquiryType: e.target.value })}
                   >
-                    <option value="Product Information">Product Information</option>
-                    <option value="Crop Advisory">Crop Advisory</option>
-                    <option value="Dealership / Distribution">Dealership / Distribution</option>
-                    <option value="Bulk Order">Bulk Order</option>
+                    <option value="Product Information">{lang === 'hi' ? 'उत्पाद जानकारी' : 'Product Information'}</option>
+                    <option value="Crop Advisory">{lang === 'hi' ? 'फसल सलाह' : 'Crop Advisory'}</option>
+                    <option value="Dealership / Distribution">{lang === 'hi' ? 'डीलरशिप / डिस्ट्रीब्यूटर' : 'Dealership / Distribution'}</option>
+                    <option value="Bulk Order">{lang === 'hi' ? 'थोक ऑर्डर' : 'Bulk Order'}</option>
                   </select>
                 </div>
                 <div className="ccs-field">
-                  <label htmlFor="c-msg">Message *</label>
+                  <label htmlFor="c-msg">{lang === 'hi' ? 'संदेश *' : 'Message *'}</label>
                   <textarea
                     id="c-msg"
                     rows={4}
                     required
-                    placeholder="Tell us about your crop, product interest, or dealership region..."
+                    placeholder={lang === 'hi' ? 'अपनी फसल, उत्पाद या डीलरशिप क्षेत्र की जानकारी लिखें...' : 'Tell us about your crop, product interest, or dealership region...'}
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                   />
                 </div>
 
                 <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                  <MessageCircle size={18} /> Submit via WhatsApp
+                  <MessageCircle size={18} /> {lang === 'hi' ? 'व्हाट्सएप पर भेजें' : 'Submit via WhatsApp'}
                 </button>
               </form>
 
