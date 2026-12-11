@@ -828,7 +828,7 @@ export const PRODUCTS = [
     "category": "FUNGICIDE",
     "subcategory": "FUNGICIDE",
     "featured": false,
-    "image": "/products/azotech_nobg.webp",
+    "image": "/products/azotech.jpeg",
     "technicalName": "Azoxystrobin 23% SC",
     "activeIngredient": "",
     "composition": "",

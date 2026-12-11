@@ -11,9 +11,9 @@ export default function HeroScene() {
   const { lang, t } = useLanguage();
   const arcText = HERO_ARC_TRANSLATIONS[lang] || HERO_ARC_TRANSLATIONS.en;
 
-  const items = PRODUCTS.filter((p) => Boolean(p.image));
+  const items = PRODUCTS.filter((p) => Boolean(p.image) && p.slug !== 'azotech');
 
-  const defaultIdx = Math.max(0, items.findIndex((p) => p.slug === 'azotech'));
+  const defaultIdx = Math.max(0, items.findIndex((p) => p.slug === 'ccs-303'));
   const [activeIdx, setActiveIdx] = useState(defaultIdx);
   const [showBgVideo, setShowBgVideo] = useState(false);
   const dragStartX = useRef(null);
@@ -89,7 +89,7 @@ export default function HeroScene() {
             preload="metadata"
             poster="/gallery/field-visit.webp"
           >
-            <source src="/videos/hero-bg.mp4" type="video/mp4" />
+            <source src="/videos/home-showcase.mp4" type="video/mp4" />
           </video>
         )}
         <div className="agr-hero-bottom-scrim" />
