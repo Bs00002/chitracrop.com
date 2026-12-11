@@ -2077,3 +2077,82 @@ body {
   background: rgba(0, 0, 0, 0.85);
   transform: scale(1.06);
 }
+
+/* Mobile Perfection (360px - 640px: Navbar Fit, Unclipped Hero Bottles, Clean Spacing) */
+@media (max-width: 640px) {
+  .nav > .container {
+    width: calc(100% - 20px);
+  }
+  .nav-inner {
+    padding: 0 10px !important;
+    gap: 8px !important;
+  }
+  .nav-logo {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 7px !important;
+  }
+  .nav-logo img {
+    height: 34px !important;
+    flex-shrink: 0;
+  }
+  .nav-logo span {
+    font-size: 0.74rem !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-actions {
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+  .ccs-lang-btn {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+  .ccs-mobile-toggle {
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+  .agr-hero {
+    padding: calc(var(--nav-h) + 38px) 0 42px;
+  }
+  .agr-arc-stage {
+    height: 215px;
+    margin: 4px 0 14px;
+  }
+  .agr-bottle-item {
+    width: 118px;
+    height: 172px;
+  }
+  .agr-active-bar {
+    gap: 8px;
+  }
+  .agr-active-title {
+    font-size: 1.35rem;
+    margin: 6px 0 4px;
+  }
+  .agr-active-dose {
+    font-size: 0.86rem;
+    margin-bottom: 12px;
+  }
+  .agr-active-actions .btn {
+    padding: 9px 15px;
+    font-size: 0.85rem;
+  }
+  .agr-drag-cue {
+    padding: 0 44px;
+    font-size: 0.72rem;
+  }
+  .ccs-float-dock {
+    right: 8px;
+    bottom: 10px;
+    gap: 6px;
+  }
+  .ccs-float-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .ccs-section {
+    padding: 46px 0;
+  }
+}

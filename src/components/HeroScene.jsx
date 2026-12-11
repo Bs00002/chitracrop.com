@@ -16,14 +16,23 @@ export default function HeroScene() {
   const defaultIdx = Math.max(0, items.findIndex((p) => p.slug === 'ccs-303'));
   const [activeIdx, setActiveIdx] = useState(defaultIdx);
   const [showBgVideo, setShowBgVideo] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 640 : false
+  );
   const dragStartX = useRef(null);
   const wheelLock = useRef(0);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+    const onResize = () => setIsMobile(window.innerWidth <= 640);
+    window.addEventListener('resize', onResize, { passive: true });
+    if (window.innerWidth >= 768) {
       const id = setTimeout(() => setShowBgVideo(true), 250);
-      return () => clearTimeout(id);
+      return () => {
+        clearTimeout(id);
+        window.removeEventListener('resize', onResize);
+      };
     }
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   const total = items.length;
@@ -116,11 +125,14 @@ export default function HeroScene() {
 
               const isCenter = offset === 0;
               const isNoBg = item.image?.includes('_nobg.');
-              const x = offset * 175;
-              const y = offset * offset * 15 - (isCenter ? 16 : 0);
-              const rotate = offset * 7.5;
-              const scale = isCenter ? 1.2 : Math.max(0.68, 0.96 - abs * 0.1);
-              const opacity = isCenter ? 1 : Math.max(0.36, 0.94 - abs * 0.16);
+              const stepX = isMobile ? 112 : 175;
+              const x = offset * stepX;
+              const y = isMobile
+                ? offset * offset * 10 + (isCenter ? 4 : 8)
+                : offset * offset * 15 - (isCenter ? 16 : 0);
+              const rotate = offset * (isMobile ? 6 : 7.5);
+              const scale = isCenter ? (isMobile ? 1.08 : 1.2) : Math.max(0.64, 0.94 - abs * 0.12);
+              const opacity = isCenter ? 1 : Math.max(0.32, 0.94 - abs * 0.18);
               const zIndex = 20 - abs;
 
               return (
