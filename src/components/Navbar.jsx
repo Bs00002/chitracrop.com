@@ -86,7 +86,7 @@ export default function Navbar({ onOpenBrochure }) {
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}
             >
               <BookOpen size={14} />
-              <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+              <span>{lang === 'hi' ? 'ब्रोशर' : 'Brochure'}</span>
             </button>
             <a
               href={COMPANY.contact.phoneHref}
@@ -150,7 +150,7 @@ export default function Navbar({ onOpenBrochure }) {
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               <BookOpen size={16} />
-              <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+              <span>{lang === 'hi' ? 'ब्रोशर' : 'Brochure'}</span>
             </button>
             <a href={COMPANY.contact.phoneHref} className="btn btn-outline btn-block">
               {t.nav.call}: {COMPANY.contact.phoneFormatted}

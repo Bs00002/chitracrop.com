@@ -72,7 +72,7 @@ export default function ProductsPage({ onEnquire, onOpenBrochure }) {
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
               <BookOpen size={17} />
-              <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+              <span>{lang === 'hi' ? 'ब्रोशर' : 'Brochure'}</span>
             </button>
           </div>
         </div>

@@ -93,7 +93,7 @@ export default function Footer({ onOpenBrochure }) {
                   onClick={onOpenBrochure}
                   style={{ background: 'none', border: 'none', padding: 0, color: 'var(--lime)', font: 'inherit', fontWeight: 700, cursor: 'pointer' }}
                 >
-                  {lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}
+                  {lang === 'hi' ? 'ब्रोशर' : 'Brochure'}
                 </button>
               </li>
             </ul>
