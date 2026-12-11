@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Award, CheckCircle2, Phone, Mail, ShieldCheck, Building2, FileDown } from 'lucide-react';
+import { Award, CheckCircle2, Phone, Mail, ShieldCheck, Building2, BookOpen } from 'lucide-react';
 import SEO from '../components/SEO';
 import { COMPANY } from '../data/company';
 import { useLanguage } from '../context/LanguageContext';
 
-export default function AboutPage() {
+export default function AboutPage({ onOpenBrochure }) {
   const { lang } = useLanguage();
 
   return (
@@ -71,15 +71,15 @@ export default function AboutPage() {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 22 }}>
-                <a
-                  href={COMPANY.brochurePdf}
-                  download="Chitra-Crop-Science-Catalogue.pdf"
+                <button
+                  type="button"
+                  onClick={onOpenBrochure}
                   className="btn btn-primary"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
                 >
-                  <FileDown size={17} />
-                  <span>{lang === 'hi' ? 'उत्पाद कैटलॉग डाउनलोड करें (PDF)' : 'Download Product Brochure (PDF)'}</span>
-                </a>
+                  <BookOpen size={17} />
+                  <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+                </button>
                 <Link to="/products" className="btn btn-outline">
                   {lang === 'hi' ? 'सभी उत्पाद देखें' : 'Explore Products'}
                 </Link>

@@ -1901,3 +1901,149 @@ body {
 .footer a:hover {
   color: var(--lime) !important;
 }
+
+/* Interactive Brochure Flipbook Popup Modal */
+.ccs-brochure-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(6, 20, 11, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.ccs-brochure-modal {
+  width: min(980px, 100%);
+  height: min(88vh, 780px);
+  background: rgba(11, 41, 22, 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(166, 217, 74, 0.32);
+  border-radius: 24px;
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ccs-brochure-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ccs-brochure-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ccs-brochure-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ccs-brochure-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ccs-flipbook-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ccs-flip-viewport {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  perspective: 1200px;
+}
+
+.ccs-flip-page {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+.ccs-flip-page img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+  user-select: none;
+}
+
+.ccs-flip-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.ccs-flip-arrow:hover:not(:disabled) {
+  background: var(--green);
+}
+
+.ccs-flip-arrow:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.ccs-brochure-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(6, 26, 14, 0.7);
+}
+
+@media (max-width: 640px) {
+  .ccs-brochure-modal {
+    height: 86vh;
+    border-radius: 18px;
+  }
+  .ccs-flipbook-stage {
+    gap: 6px;
+  }
+  .ccs-flip-arrow {
+    width: 34px;
+    height: 34px;
+  }
+}

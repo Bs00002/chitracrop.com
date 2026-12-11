@@ -1,14 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Search, FileDown } from 'lucide-react';
+import { Search, BookOpen } from 'lucide-react';
 import SEO from '../components/SEO';
 import ProductCard from '../components/ProductCard';
-import { COMPANY, CATEGORIES } from '../data/company';
+import { CATEGORIES } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
 import { CATEGORY_HI } from '../data/translations';
 
-export default function ProductsPage({ onEnquire }) {
+export default function ProductsPage({ onEnquire, onOpenBrochure }) {
   const { lang, t } = useLanguage();
   const { category } = useParams();
   const navigate = useNavigate();
@@ -65,15 +65,15 @@ export default function ProductsPage({ onEnquire }) {
           <h1>{pageTitle}</h1>
           <p>{pageDesc}</p>
           <div style={{ marginTop: 18 }}>
-            <a
-              href={COMPANY.brochurePdf}
-              download="Chitra-Crop-Science-Catalogue.pdf"
+            <button
+              type="button"
+              onClick={onOpenBrochure}
               className="btn btn-primary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
-              <FileDown size={17} />
-              <span>{lang === 'hi' ? 'उत्पाद कैटलॉग डाउनलोड करें (PDF)' : 'Download Product Brochure (PDF)'}</span>
-            </a>
+              <BookOpen size={17} />
+              <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+            </button>
           </div>
         </div>
       </section>

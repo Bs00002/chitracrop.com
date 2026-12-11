@@ -16,7 +16,7 @@ import {
   Instagram,
   Facebook,
   Linkedin,
-  FileDown,
+  BookOpen,
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import HeroScene from '../components/HeroScene';
@@ -55,7 +55,7 @@ const revealProps = {
   transition: { duration: 0.45, ease: 'easeOut' },
 };
 
-export default function HomePage({ onEnquire }) {
+export default function HomePage({ onEnquire, onOpenBrochure }) {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [activeReport, setActiveReport] = useState(null);
   const { lang, t } = useLanguage();
@@ -120,15 +120,15 @@ export default function HomePage({ onEnquire }) {
               <h2 className="ccs-sec-title">{hs.unifiedTitle}</h2>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              <a
-                href={COMPANY.brochurePdf}
-                download="Chitra-Crop-Science-Catalogue.pdf"
+              <button
+                type="button"
+                onClick={onOpenBrochure}
                 className="btn btn-outline"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
               >
-                <FileDown size={16} />
-                <span>{lang === 'hi' ? 'कैटलॉग PDF डाउनलोड करें' : 'Download Product Brochure (PDF)'}</span>
-              </a>
+                <BookOpen size={16} />
+                <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+              </button>
               <Link
                 to="/products"
                 className="btn btn-primary"

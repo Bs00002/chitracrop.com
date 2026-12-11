@@ -4,6 +4,7 @@ import { MessageCircle, Instagram, Facebook } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import EnquiryModal from './components/EnquiryModal';
+import BrochureModal from './components/BrochureModal';
 import HomePage from './pages/HomePage';
 import { COMPANY, buildWhatsAppLink } from './data/company';
 import { LanguageProvider } from './context/LanguageContext';
@@ -20,19 +21,20 @@ const TermsPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default:
 
 export default function App() {
   const [enquiryProduct, setEnquiryProduct] = useState(null);
+  const [brochureOpen, setBrochureOpen] = useState(false);
 
   return (
     <LanguageProvider>
       <BrowserRouter>
         <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-          <Navbar />
+          <Navbar onOpenBrochure={() => setBrochureOpen(true)} />
           <div style={{ flex: 1 }}>
             <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
               <Routes>
-                <Route path="/" element={<HomePage onEnquire={setEnquiryProduct} />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/products" element={<ProductsPage onEnquire={setEnquiryProduct} />} />
-                <Route path="/products/:category" element={<ProductsPage onEnquire={setEnquiryProduct} />} />
+                <Route path="/" element={<HomePage onEnquire={setEnquiryProduct} onOpenBrochure={() => setBrochureOpen(true)} />} />
+                <Route path="/about" element={<AboutPage onOpenBrochure={() => setBrochureOpen(true)} />} />
+                <Route path="/products" element={<ProductsPage onEnquire={setEnquiryProduct} onOpenBrochure={() => setBrochureOpen(true)} />} />
+                <Route path="/products/:category" element={<ProductsPage onEnquire={setEnquiryProduct} onOpenBrochure={() => setBrochureOpen(true)} />} />
                 <Route path="/catalogue" element={<Navigate to="/products" replace />} />
                 <Route path="/product/:slug" element={<ProductDetailPage onEnquire={setEnquiryProduct} />} />
                 <Route path="/crop-solutions" element={<CropSolutionsPage onEnquire={setEnquiryProduct} />} />
@@ -45,7 +47,7 @@ export default function App() {
               </Routes>
             </Suspense>
           </div>
-          <Footer />
+          <Footer onOpenBrochure={() => setBrochureOpen(true)} />
 
           <div className="ccs-float-dock" aria-label="Quick Social & Enquiry">
             <a
@@ -81,6 +83,7 @@ export default function App() {
           </div>
 
           <EnquiryModal product={enquiryProduct} onClose={() => setEnquiryProduct(null)} />
+          <BrochureModal open={brochureOpen} onClose={() => setBrochureOpen(false)} />
         </div>
       </BrowserRouter>
     </LanguageProvider>

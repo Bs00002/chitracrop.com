@@ -3,7 +3,7 @@ import { Phone, Mail, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck }
 import { COMPANY, CATEGORIES } from '../data/company';
 import { useLanguage } from '../context/LanguageContext';
 
-export default function Footer() {
+export default function Footer({ onOpenBrochure }) {
   const year = new Date().getFullYear();
   const { lang } = useLanguage();
 
@@ -87,6 +87,15 @@ export default function Footer() {
               <li><Link to="/gallery">{lang === 'hi' ? 'मीडिया और गैलरी' : 'Gallery'}</Link></li>
               <li><Link to="/testimonials">{lang === 'hi' ? 'किसान समीक्षाएं' : 'Farmer Reviews'}</Link></li>
               <li><Link to="/contact">{lang === 'hi' ? 'संपर्क करें' : 'Contact Us'}</Link></li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenBrochure}
+                  style={{ background: 'none', border: 'none', padding: 0, color: 'var(--lime)', font: 'inherit', fontWeight: 700, cursor: 'pointer' }}
+                >
+                  {lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}
+                </button>
+              </li>
             </ul>
           </div>
 

@@ -6,7 +6,8 @@ export const COMPANY = {
   founder: 'Jethu Dan',
   domain: 'https://chitracropscience.in',
   logo: '/images/logo.png',
-  brochurePdf: '/chitra-crop-science-catalogue.pdf',
+  flipbookUrl: '', // Paste your Heyzine flipbook URL here if using Heyzine iframe
+  brochurePages: Array.from({ length: 8 }, (_, i) => `/brochure/page-${String(i + 1).padStart(2, '0')}.webp`),
   credentials: {
     gstin: '24AARFC8181B1ZF',
     gstinNote: { en: 'Verified Regular Taxpayer — Gujarat', hi: 'प्रमाणित नियमित करदाता — गुजरात' },

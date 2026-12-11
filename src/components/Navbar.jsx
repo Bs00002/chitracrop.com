@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, MessageCircle, FileDown } from 'lucide-react';
+import { Menu, X, Phone, BookOpen } from 'lucide-react';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
 import { useLanguage } from '../context/LanguageContext';
 
-export default function Navbar() {
+export default function Navbar({ onOpenBrochure }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -79,16 +79,15 @@ export default function Navbar() {
 
           <div className="nav-actions" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
             <LangToggle />
-            <a
-              href={COMPANY.brochurePdf}
-              download="Chitra-Crop-Science-Catalogue.pdf"
+            <button
+              type="button"
+              onClick={onOpenBrochure}
               className="btn btn-primary btn-sm ccs-hide-tablet"
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}
-              title={lang === 'hi' ? 'उत्पाद कैटलॉग डाउनलोड करें (PDF)' : 'Download Product Brochure (PDF)'}
             >
-              <FileDown size={14} />
-              <span>{lang === 'hi' ? 'कैटलॉग PDF' : 'Brochure PDF'}</span>
-            </a>
+              <BookOpen size={14} />
+              <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+            </button>
             <a
               href={COMPANY.contact.phoneHref}
               className="btn btn-outline btn-sm ccs-hide-tablet"
@@ -141,15 +140,18 @@ export default function Navbar() {
               </NavLink>
             ))}
             <hr style={{ border: 'none', borderTop: '1px solid var(--line)', margin: '10px 0' }} />
-            <a
-              href={COMPANY.brochurePdf}
-              download="Chitra-Crop-Science-Catalogue.pdf"
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                if (onOpenBrochure) onOpenBrochure();
+              }}
               className="btn btn-outline btn-block"
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
-              <FileDown size={16} />
-              <span>{lang === 'hi' ? 'उत्पाद कैटलॉग डाउनलोड करें (PDF)' : 'Download Product Brochure (PDF)'}</span>
-            </a>
+              <BookOpen size={16} />
+              <span>{lang === 'hi' ? 'ब्रोशर देखें' : 'Interactive Brochure'}</span>
+            </button>
             <a href={COMPANY.contact.phoneHref} className="btn btn-outline btn-block">
               {t.nav.call}: {COMPANY.contact.phoneFormatted}
             </a>
