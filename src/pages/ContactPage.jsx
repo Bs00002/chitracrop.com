@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Phone, Mail, MapPin, MessageCircle, Instagram, Facebook, Linkedin, ExternalLink } from 'lucide-react';
+import { Phone, Mail, MessageCircle, Instagram, Facebook, Linkedin, ExternalLink } from 'lucide-react';
 import SEO from '../components/SEO';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
 import { useLanguage } from '../context/LanguageContext';
@@ -62,34 +62,10 @@ export default function ContactPage() {
             <div style={{ display: 'grid', gap: 18 }}>
               <div className="ccs-card">
                 <h2 style={{ margin: '0 0 16px', fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '1.3rem' }}>
-                  {lang === 'hi' ? 'पंजीकृत पते और संपर्क विवरण' : 'Registered Locations & Contact'}
+                  {lang === 'hi' ? 'संपर्क विवरण' : 'Official Contact'}
                 </h2>
 
                 <div style={{ display: 'grid', gap: 16 }}>
-                  {COMPANY.locations.map((loc) => (
-                    <div key={loc.id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', borderBottom: '1px solid var(--line)', paddingBottom: 12 }}>
-                      <MapPin size={20} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
-                      <div>
-                        <strong style={{ display: 'block', color: 'var(--forest)' }}>
-                          {loc.label[lang] || loc.label.en}
-                        </strong>
-                        <span style={{ color: 'var(--muted)', lineHeight: 1.55, fontSize: '0.92rem' }}>
-                          {loc.address}
-                        </span>
-                        <div style={{ marginTop: 4 }}>
-                          <a
-                            href={loc.mapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: 'var(--green)', fontWeight: 700, fontSize: '0.84rem' }}
-                          >
-                            {lang === 'hi' ? 'Google Maps में खोलें →' : 'Open in Google Maps →'}
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
                   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                     <Phone size={20} style={{ color: 'var(--green)', flexShrink: 0, marginTop: 3 }} />
                     <div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Award, CheckCircle2, MapPin, Phone, Mail, ShieldCheck, Building2, FileDown } from 'lucide-react';
+import { Award, CheckCircle2, Phone, Mail, ShieldCheck, Building2, FileDown } from 'lucide-react';
 import SEO from '../components/SEO';
 import { COMPANY } from '../data/company';
 import { useLanguage } from '../context/LanguageContext';
@@ -146,30 +146,6 @@ export default function AboutPage() {
                 {COMPANY.credentials.isoNote[lang] || COMPANY.credentials.isoNote.en}
               </p>
             </div>
-          </div>
-
-          <div className="ccs-grid-3">
-            {COMPANY.locations.map((loc) => (
-              <div key={loc.id} className="ccs-card" style={{ padding: 20 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <MapPin size={18} style={{ color: 'var(--green)', flexShrink: 0 }} />
-                  <strong style={{ fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '0.98rem' }}>
-                    {loc.label[lang] || loc.label.en}
-                  </strong>
-                </div>
-                <p style={{ margin: '0 0 10px', color: 'var(--muted)', fontSize: '0.88rem', lineHeight: 1.55 }}>
-                  {loc.address}
-                </p>
-                <a
-                  href={loc.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--green)' }}
-                >
-                  {lang === 'hi' ? 'मैप पर देखें →' : 'View on Maps →'}
-                </a>
-              </div>
-            ))}
           </div>
         </div>
       </section>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck } from 'lucide-react';
 import { COMPANY, CATEGORIES } from '../data/company';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -105,24 +105,9 @@ export default function Footer() {
 
           <div>
             <h2 style={{ color: '#fff', fontFamily: 'var(--font-head)', margin: '0 0 14px', fontSize: '1rem' }}>
-              {lang === 'hi' ? 'कार्यालय, प्लांट और संपर्क' : 'Offices, Plant & Contact'}
+              {lang === 'hi' ? 'संपर्क' : 'Contact'}
             </h2>
             <div style={{ display: 'grid', gap: 12, fontSize: '0.86rem', lineHeight: 1.55 }}>
-              {COMPANY.locations.map((loc) => (
-                <a
-                  key={loc.id}
-                  href={loc.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ display: 'flex', gap: 8, alignItems: 'flex-start', color: 'rgba(255,255,255,0.9)', textDecoration: 'none' }}
-                >
-                  <MapPin size={15} style={{ color: 'var(--lime)', flexShrink: 0, marginTop: 3 }} />
-                  <span>
-                    <strong style={{ color: 'var(--lime)' }}>{loc.label[lang] || loc.label.en}:</strong>{' '}
-                    <span style={{ color: 'rgba(255,255,255,0.88)' }}>{loc.address}</span>
-                  </span>
-                </a>
-              ))}
               <a href={COMPANY.contact.phoneHref} style={{ display: 'flex', gap: 8, alignItems: 'center', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>
                 <Phone size={15} style={{ color: 'var(--lime)', flexShrink: 0 }} />
                 <span>{COMPANY.contact.phoneFormatted}</span>
