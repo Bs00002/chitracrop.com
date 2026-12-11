@@ -34,7 +34,7 @@ export default function TestimonialsPage() {
       <section className="ccs-section">
         <div className="container">
           <div className="ccs-grid-2" style={{ marginBottom: 40 }}>
-            {FIELD_REPORTS.map((rep) => (
+            {FIELD_REPORTS.filter((rep) => rep.id !== 'report-ratan-gold').map((rep) => (
               <FieldReportCard key={rep.id} report={rep} onOpenReport={setActiveReport} />
             ))}
           </div>
