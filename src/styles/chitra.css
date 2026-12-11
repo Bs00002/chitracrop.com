@@ -2047,3 +2047,33 @@ body {
     height: 34px;
   }
 }
+
+/* Frameless Flipbook-Only Modal (No Card, No Header/Footer Bars) */
+.ccs-brochure-frameless {
+  width: min(1160px, 94vw);
+  height: min(88vh, 800px);
+  background: transparent;
+}
+
+.ccs-brochure-close-float {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 98;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ccs-brochure-close-float:hover {
+  background: rgba(0, 0, 0, 0.85);
+  transform: scale(1.06);
+}
