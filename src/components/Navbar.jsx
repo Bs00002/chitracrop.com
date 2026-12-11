@@ -58,10 +58,8 @@ export default function Navbar({ onOpenBrochure }) {
       <div className="container">
         <div className="nav-inner">
           <Link to="/" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-            <img src={COMPANY.logo} alt={`${COMPANY.name} Logo`} width={48} height={48} style={{ height: 48, width: 'auto', objectFit: 'contain' }} />
-            <span style={{ fontFamily: 'var(--font-head)', fontWeight: 800, fontSize: '0.96rem', color: 'var(--forest)', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
-              CHITRA CROP SCIENCE
-            </span>
+            <img src={COMPANY.logo} alt={`${COMPANY.name} Logo`} width={48} height={48} />
+            <span className="ccs-brand-name">CHITRA CROP SCIENCE</span>
           </Link>
 
           <nav className="nav-links" aria-label="Primary Navigation">

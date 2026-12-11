@@ -49,10 +49,10 @@ const CROP_PILLS = [
 ];
 
 const revealProps = {
-  initial: { opacity: 0, y: 22 },
+  initial: { opacity: 0, y: 18 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.12 },
-  transition: { duration: 0.45, ease: 'easeOut' },
+  viewport: { once: true, amount: 'some' },
+  transition: { duration: 0.4, ease: 'easeOut' },
 };
 
 export default function HomePage({ onEnquire, onOpenBrochure }) {

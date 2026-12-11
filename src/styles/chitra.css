@@ -2182,3 +2182,61 @@ body {
     padding: 5px 7px !important;
   }
 }
+
+/* Comprehensive Mobile & Brochure Modal Polish */
+.ccs-brand-name {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--forest);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ccs-brochure-backdrop {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ccs-brochure-topbar {
+  width: min(1160px, 94vw);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ccs-brochure-close-float {
+  position: static;
+  width: 38px;
+  height: 38px;
+}
+
+.ccs-brochure-frameless {
+  height: min(82vh, 760px);
+}
+
+@media (max-width: 640px) {
+  .nav-inner {
+    height: 58px !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
+  }
+  .nav-logo {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+  }
+  .nav-logo img {
+    height: 32px !important;
+  }
+  .ccs-brand-name {
+    font-size: 0.72rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ccs-pill {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+  .footer {
+    padding-bottom: 72px !important;
+  }
+}

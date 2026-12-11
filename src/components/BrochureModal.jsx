@@ -25,15 +25,17 @@ export default function BrochureModal({ open, onClose }) {
       aria-label={lang === 'hi' ? 'चित्रा क्रॉप साइंस ब्रोशर' : 'Chitra Crop Science Interactive Brochure'}
       onClick={onClose}
     >
-      <button
-        type="button"
-        className="ccs-brochure-close-float"
-        onClick={onClose}
-        aria-label="Close brochure"
-        title="Close"
-      >
-        <X size={22} />
-      </button>
+      <div className="ccs-brochure-topbar" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className="ccs-brochure-close-float"
+          onClick={onClose}
+          aria-label="Close brochure"
+          title="Close"
+        >
+          <X size={20} />
+        </button>
+      </div>
 
       <div className="ccs-brochure-frameless" onClick={(e) => e.stopPropagation()}>
         <iframe
@@ -41,7 +43,6 @@ export default function BrochureModal({ open, onClose }) {
           title="Chitra Crop Science Interactive Brochure"
           allowFullScreen
           allow="clipboard-write"
-          allowTransparency="true"
           loading="lazy"
           style={{ width: '100%', height: '100%', border: 'none', background: 'transparent' }}
         />
