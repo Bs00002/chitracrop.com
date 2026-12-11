@@ -137,6 +137,18 @@ export default function ContactPage() {
                   </a>
                 </div>
               </div>
+
+              <div className="ccs-card" style={{ padding: 12, overflow: 'hidden' }}>
+                <iframe
+                  title="Chitra Crop Science Location Map"
+                  src="https://maps.google.com/maps?q=Titanium%20Square%2C%20Thaltej%20Cross%20Road%2C%20Ahmedabad%2C%20Gujarat%20380054&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  width="100%"
+                  height="230"
+                  style={{ border: 0, borderRadius: 14, display: 'block' }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
             </div>
 
             {/* Enquiry Form */}

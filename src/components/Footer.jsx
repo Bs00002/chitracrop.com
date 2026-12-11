@@ -125,6 +125,25 @@ export default function Footer({ onOpenBrochure }) {
                 <Mail size={15} style={{ color: 'var(--lime)', flexShrink: 0 }} />
                 <span>{COMPANY.contact.email}</span>
               </a>
+              <div style={{ marginTop: 6, borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(166,217,74,0.32)' }}>
+                <iframe
+                  title="Chitra Crop Science Location Map"
+                  src="https://maps.google.com/maps?q=Titanium%20Square%2C%20Thaltej%20Cross%20Road%2C%20Ahmedabad%2C%20Gujarat%20380054&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  width="100%"
+                  height="150"
+                  style={{ border: 0, display: 'block' }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+              <a
+                href={COMPANY.address.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: '0.8rem', color: 'var(--lime)', fontWeight: 700, textDecoration: 'none' }}
+              >
+                {lang === 'hi' ? 'Google Maps में खोलें →' : 'Open in Google Maps →'}
+              </a>
             </div>
           </div>
         </div>
