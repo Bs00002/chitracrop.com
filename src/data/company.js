@@ -6,8 +6,7 @@ export const COMPANY = {
   founder: 'Jethu Dan',
   domain: 'https://chitracropscience.in',
   logo: '/images/logo.png',
-  flipbookUrl: '', // Paste your Heyzine flipbook URL here if using Heyzine iframe
-  brochurePages: Array.from({ length: 8 }, (_, i) => `/brochure/page-${String(i + 1).padStart(2, '0')}.webp`),
+  flipbookUrl: 'https://heyzine.com/flip-book/5df208ed7e.html',
   credentials: {
     gstin: '24AARFC8181B1ZF',
     gstinNote: { en: 'Verified Regular Taxpayer — Gujarat', hi: 'प्रमाणित नियमित करदाता — गुजरात' },

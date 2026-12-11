@@ -82,6 +82,7 @@ export default function BrochureModal({ open, onClose }) {
               src={COMPANY.flipbookUrl}
               title="Chitra Crop Science Interactive Brochure"
               allowFullScreen
+              allow="clipboard-write"
               loading="lazy"
               style={{ width: '100%', height: '100%', border: 'none', borderRadius: 12 }}
             />
