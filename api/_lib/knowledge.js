@@ -2,6 +2,7 @@ import { PRODUCTS } from '../../src/data/products.js';
 import { COMPANY, CATEGORIES } from '../../src/data/company.js';
 import { CROP_SOLUTIONS } from '../../src/data/crops.js';
 import { ARTICLES } from '../../src/data/articles.js';
+import { FIELD_REPORTS } from '../../src/data/media.js';
 import { CROP_KNOWLEDGE_LIBRARY, searchCropKnowledge } from './cropsKnowledge.js';
 import { POMEGRANATE_KNOWLEDGE, searchPomegranateKnowledge } from './pomegranateKnowledge.js';
 
@@ -54,6 +55,16 @@ function stripHtml(html = '') {
   return String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+export const VERIFIED_FIELD_REPORTS = FIELD_REPORTS.map((r) => ({
+  id: r.id,
+  title: r.title?.en || '',
+  location: r.location?.en || '',
+  productTag: r.productTag || '',
+  summary: r.summary?.en || '',
+  fullReport: r.fullReport?.en || '',
+  sourceUrl: `${COMPANY.domain}/testimonials`,
+}));
+
 export const VERIFIED_ARTICLES = ARTICLES.filter((a) => a.is_published !== false).map((a) => ({
   title: a.title,
   slug: a.slug,
@@ -75,7 +86,7 @@ export function detectLanguage(text = '') {
   if (/[\u0900-\u097F]/.test(text)) return 'hi';
   const lower = text.toLowerCase();
   const gujHints = /\b(kem|chhe|che|shu|su|khedut|khatar|dadum|dadam|magfali|jiru|maru|tame|amne|mate|kevi|rite|aave|marcha|kokadva|thai|bhelvu|shakay|kari)\b/;
-  const hiHints = /\b(kya|hai|hain|kisan|fasal|dawai|dawa|khad|kitnashak|bataye|batao|chahiye|mera|naam|kaise|kitna|liye|me|mein|ho|raha|rahe|sukh|kare)\b/;
+  const hiHints = /\b(kya|hai|hain|kisan|fasal|dawai|dawa|khad|kitnashak|bataye|batao|chahiye|mera|mujhe|naam|kaise|kitna|liye|mein|ho|raha|rahe|sukh|kare|rog|jhulsa|roktham)\b/;
   if (gujHints.test(lower)) return 'gu';
   if (hiHints.test(lower)) return 'hi';
   return 'en';
@@ -248,10 +259,27 @@ export function buildVerifiedContext(query) {
     matchedCrops,
     matchedArticles,
     verifiedChitraKnowledge: {
-      company: companySummary,
+      company: {
+        ...companySummary,
+        alternateDomain: 'https://chitracropscience.com',
+        erpPortal: 'CCS Connect (https://chitracropsciencepartners.com)',
+        serviceRegions: 'Gujarat, Rajasthan, and pan-India dealer/distributor network',
+        indiaMart: COMPANY.socials.indiamart,
+      },
       products: matchedProducts,
       cropSolutions: matchedCrops,
       articles: matchedArticles,
+      fieldReports: VERIFIED_FIELD_REPORTS.filter((fr) => {
+        const ql = (query || '').toLowerCase();
+        return (
+          ql.includes('review') ||
+          ql.includes('testimonial') ||
+          ql.includes('farmer') ||
+          ql.includes(fr.productTag.toLowerCase()) ||
+          fr.location.toLowerCase().split(/\W+/).some((w) => w.length > 3 && ql.includes(w)) ||
+          fr.title.toLowerCase().split(/\W+/).some((w) => w.length > 4 && ql.includes(w))
+        );
+      }).slice(0, 3),
     },
     agriculturalResearchKnowledge: {
       cropResearch: matchedCropResearch,

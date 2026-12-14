@@ -57,7 +57,7 @@ const L = {
 };
 
 function isCompanyQuery(q = '') {
-  return /\b(company|about|founder|jethu|2008|gst|gstin|udyam|iso|address|office|plant|factory|godown|contact|phone|whatsapp|email|brochure|flipbook|review|categories|category)\b/i.test(
+  return /\b(company|about|founder|jethu|2008|2022|gst|gstin|udyam|iso|address|office|plant|factory|godown|contact|phone|whatsapp|email|brochure|flipbook|review|reviews|dealer|distributor|indiamart|portal|erp|connect|categories|category|chitracropscience)\b/i.test(
     q
   );
 }
@@ -97,8 +97,10 @@ function formatCompanyAnswer(lang) {
   }
   return [
     `${COMPANY.name} — "${COMPANY.tagline}"`,
-    `• Founded: ${COMPANY.founded} by ${COMPANY.founder}`,
+    `• Founded: ${COMPANY.founded} by ${COMPANY.founder} (registered partnership firm listed 2022 on IndiaMART)`,
+    `• Domains & Portals: ${COMPANY.domain}, https://chitracropscience.com | Dealer/ERP: CCS Connect (chitracropsciencepartners.com)`,
     `• Credentials: GSTIN ${COMPANY.credentials.gstin} | Udyam ${COMPANY.credentials.udyam} | ${COMPANY.credentials.iso}`,
+    `• Market Presence: Active dealer & distributor network across Gujarat, Rajasthan, and India (IndiaMART: ${COMPANY.socials.indiamart})`,
     `• Product Divisions (${CATEGORIES.length}): ${cats} (147 verified products)`,
     `• Contact: ${COMPANY.contact.phoneFormatted} | Email: ${COMPANY.contact.email}`,
     `• Brochure Flipbook: ${COMPANY.flipbookUrl}`,
@@ -201,7 +203,13 @@ export function generateLocalChitraReply({ message, language = 'auto' }) {
     sections.push(`${copy.researchHeader}\n${researchEntries.map(formatResearchBlock).join('\n\n')}`);
   }
 
-  // 5. Verified Chitra Articles if matched
+  // 5. Verified Chitra Field Reports & Articles
+  if (ctx.verifiedChitraKnowledge.fieldReports?.length > 0) {
+    const frLines = ctx.verifiedChitraKnowledge.fieldReports
+      .slice(0, 2)
+      .map((fr) => `• ${fr.title} (${fr.location} — ${fr.productTag}): ${fr.summary} (${fr.sourceUrl})`);
+    sections.push(`Verified Farmer Field Reports:\n${frLines.join('\n')}`);
+  }
   if (ctx.verifiedChitraKnowledge.articles.length > 0 && researchEntries.length === 0) {
     const artLines = ctx.verifiedChitraKnowledge.articles
       .slice(0, 2)
