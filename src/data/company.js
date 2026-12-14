@@ -69,6 +69,7 @@ export const COMPANY = {
     facebook: 'https://www.facebook.com/people/Chitra-crop-science',
     linkedin: 'https://in.linkedin.com/company/chitra-crop-science',
     indiamart: 'https://www.indiamart.com/chitracropscience/profile.html',
+    googleReview: 'https://g.page/r/CX-IL9c5KG3KEBM/review',
   },
   mission:
     'Provide high-quality agricultural products that help farmers improve productivity and empower them with safe, effective, and affordable crop solutions.',

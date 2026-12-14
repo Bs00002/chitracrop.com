@@ -17,6 +17,7 @@ import {
   Facebook,
   Linkedin,
   BookOpen,
+  Star,
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import HeroScene from '../components/HeroScene';
@@ -288,6 +289,52 @@ export default function HomePage({ onEnquire, onOpenBrochure }) {
             {topReels.map((reel) => (
               <VerticalReelCard key={reel.id} reel={reel} />
             ))}
+          </div>
+
+          {/* Prominent Google Review Ask Banner */}
+          <div
+            className="ccs-card"
+            style={{
+              marginTop: 32,
+              background: 'linear-gradient(135deg, #fffbeb 0%, #f4f9ec 100%)',
+              border: '1px solid #d9e8c3',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 18,
+            }}
+          >
+            <div style={{ maxWidth: 640 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#f59e0b', marginBottom: 6 }}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Star key={i} size={18} fill="#f59e0b" stroke="#f59e0b" />
+                ))}
+                <span style={{ marginLeft: 6, fontSize: '0.82rem', fontWeight: 800, color: 'var(--forest)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  {lang === 'hi' ? 'Google पर रेटिंग दें' : 'Share Your Experience on Google'}
+                </span>
+              </div>
+              <h3 style={{ margin: '2px 0 6px', fontFamily: 'var(--font-head)', fontSize: '1.25rem', color: 'var(--forest)' }}>
+                {lang === 'hi'
+                  ? 'क्या आपने चित्रा क्रॉप साइंस के उत्पाद उपयोग किए हैं? अपना Google रिव्यू दें!'
+                  : 'Used Chitra Crop Science Products? Leave Us a Google Review!'}
+              </h3>
+              <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.92rem' }}>
+                {lang === 'hi'
+                  ? 'आपका एक 5-स्टार रिव्यू अन्य किसानों को भरोसेमंद फसल समाधान चुनने में मदद करता है।'
+                  : 'Your 5-star review helps fellow farmers across India choose trusted crop solutions.'}
+              </p>
+            </div>
+            <a
+              href={COMPANY.socials.googleReview}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-lg"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+            >
+              <Star size={18} fill="currentColor" />
+              <span>{lang === 'hi' ? 'Google रिव्यू लिखें' : 'Write a Google Review'}</span>
+            </a>
           </div>
         </div>
       </motion.section>

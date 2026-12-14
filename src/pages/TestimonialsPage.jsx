@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Star } from 'lucide-react';
 import SEO from '../components/SEO';
+import { COMPANY } from '../data/company';
 import { FIELD_REPORTS, VERTICAL_REELS } from '../data/media';
 import { FieldReportCard, FieldReportModal, VerticalReelCard } from '../components/VideoCards';
 import { useLanguage } from '../context/LanguageContext';
@@ -28,6 +30,18 @@ export default function TestimonialsPage() {
               ? 'CCS-303, Flower Plus और CCS-CARB ULTRA का उपयोग करने वाले प्रगतिशील किसानों के वास्तविक वीडियो और खेत रिपोर्ट।'
               : 'Documented field inspections and farmer reels from progressive growers using CCS-303, Flower Plus, and CCS-CARB ULTRA.'}
           </p>
+          <div style={{ marginTop: 18 }}>
+            <a
+              href={COMPANY.socials.googleReview}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+            >
+              <Star size={17} fill="currentColor" />
+              <span>{lang === 'hi' ? 'Google पर हमें रिव्यू दें' : 'Rate & Review Us on Google'}</span>
+            </a>
+          </div>
         </div>
       </section>
 

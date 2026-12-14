@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Phone, Mail, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck, Star } from 'lucide-react';
 import { COMPANY, CATEGORIES } from '../data/company';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -72,6 +72,9 @@ export default function Footer({ onOpenBrochure }) {
               </a>
               <a href={COMPANY.socials.indiamart} target="_blank" rel="noopener noreferrer" className="ccs-pill" style={{ background: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.18)', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <ExternalLink size={14} /> IndiaMART
+              </a>
+              <a href={COMPANY.socials.googleReview} target="_blank" rel="noopener noreferrer" className="ccs-pill" style={{ background: 'rgba(245,158,11,0.2)', borderColor: 'rgba(245,158,11,0.55)', color: '#fde68a', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Star size={14} fill="currentColor" /> {lang === 'hi' ? 'Google रिव्यू दें' : 'Google Review'}
               </a>
             </div>
           </div>
