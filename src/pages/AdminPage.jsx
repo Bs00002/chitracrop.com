@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, getAdminToken, getApiBase, setApiBase } from '../utils/api';
+import SEO from '../components/SEO';
 
 const EMPTY_PRODUCT = {
   name: '',
@@ -428,7 +429,9 @@ export default function AdminPage() {
 
   if (!user) {
     return (
-      <div className="min-h-[85vh] flex items-center justify-center px-4 pt-28 pb-16 bg-gradient-to-b from-[#f4f7f2] to-white">
+      <>
+        <SEO title="Admin Console" path="/admin" noindex />
+        <div className="min-h-[85vh] flex items-center justify-center px-4 pt-28 pb-16 bg-gradient-to-b from-[#f4f7f2] to-white">
         <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-gray-200 p-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-12 h-12 rounded-2xl bg-[#164a24] text-white flex items-center justify-center">
@@ -514,6 +517,7 @@ export default function AdminPage() {
           </div>
         </div>
       </div>
+      </>
     );
   }
 
@@ -528,6 +532,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-[#f5f7f3] pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      <SEO title="Admin Console" path="/admin" noindex />
       <div className="max-w-7xl mx-auto">
         {/* Top Bar */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
@@ -1015,14 +1020,45 @@ export default function AdminPage() {
                     className="rounded-xl border border-gray-200 p-4 flex flex-wrap items-start justify-between gap-4"
                   >
                     <div>
-                      <div className="font-bold text-gray-900">
-                        {enq.name} • <span className="text-[#164a24]">{enq.phone}</span>
+                      <div className="font-bold text-gray-900 flex flex-wrap items-center gap-2">
+                        <span>{enq.name}</span>
+                        <span className="text-[#164a24]">• {enq.phone}</span>
+                        {enq.source && (
+                          <span className="px-2 py-0.5 rounded-full bg-green-100 text-[#164a24] text-[11px] font-semibold uppercase">
+                            {enq.source}
+                          </span>
+                        )}
+                        {enq.language && (
+                          <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold uppercase">
+                            {enq.language}
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-gray-500 mt-0.5">
                         {enq.enquiry_type} {enq.product_name ? `• ${enq.product_name}` : ''}{' '}
-                        {enq.city ? `• ${enq.city}` : ''}
+                        {enq.crop ? `• Crop: ${enq.crop}` : ''}{' '}
+                        {enq.city ? `• ${enq.city}` : ''}{' '}
+                        {enq.created_at ? `• ${new Date(enq.created_at).toLocaleDateString()}` : ''}
                       </div>
                       <p className="text-sm text-gray-700 mt-2">{enq.message}</p>
+                      <div className="mt-2">
+                        <input
+                          type="text"
+                          defaultValue={enq.internal_notes || ''}
+                          placeholder="Add internal follow-up note (blur to save)..."
+                          onBlur={async (e) => {
+                            const val = e.target.value;
+                            if (val !== (enq.internal_notes || '')) {
+                              const updated = await api.updateEnquiry(enq.id, { internal_notes: val });
+                              setEnquiries((prev) =>
+                                prev.map((x) => (x.id === enq.id ? updated : x))
+                              );
+                              notify('Internal note saved');
+                            }
+                          }}
+                          className="w-full sm:w-96 px-2.5 py-1 text-xs rounded-lg border border-gray-200 text-gray-700"
+                        />
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <select

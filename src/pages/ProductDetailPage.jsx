@@ -68,6 +68,19 @@ export default function ProductDetailPage({ onEnquire }) {
     ...(product.image ? { image: `${COMPANY.domain}${product.image}` } : {}),
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${COMPANY.domain}/` },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: `${COMPANY.domain}/products` },
+      ...(categoryObj
+        ? [{ '@type': 'ListItem', position: 3, name: categoryObj.shortName, item: `${COMPANY.domain}/products/${categoryObj.slug}` }]
+        : []),
+      { '@type': 'ListItem', position: categoryObj ? 4 : 3, name: product.name, item: `${COMPANY.domain}/product/${product.slug}` },
+    ],
+  };
+
   return (
     <main>
       <SEO
@@ -78,6 +91,10 @@ export default function ProductDetailPage({ onEnquire }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
       <section className="ccs-section" style={{ paddingTop: 'calc(var(--nav-h) + 34px)' }}>

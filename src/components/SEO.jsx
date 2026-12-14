@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { COMPANY } from '../data/company';
 
-export default function SEO({ title, description, path = '/' }) {
+const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+export default function SEO({ title, description, path = '/', noindex = false }) {
   useEffect(() => {
     const fullTitle = title
       ? `${title} | ${COMPANY.name}`
@@ -20,6 +22,14 @@ export default function SEO({ title, description, path = '/' }) {
       el.setAttribute('content', val);
     };
 
+    const isPreviewHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname.endsWith('.vercel.app') ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
+
+    const robotsValue = noindex || isPreviewHost ? 'noindex, nofollow' : DEFAULT_ROBOTS;
+    setMeta('meta[name="robots"]', 'name', robotsValue);
     setMeta('meta[name="description"]', 'name', desc);
     setMeta('meta[property="og:title"]', 'property', fullTitle);
     setMeta('meta[property="og:description"]', 'property', desc);
@@ -29,7 +39,7 @@ export default function SEO({ title, description, path = '/' }) {
     if (canonical) {
       canonical.setAttribute('href', `${COMPANY.domain}${path}`);
     }
-  }, [title, description, path]);
+  }, [title, description, path, noindex]);
 
   return null;
 }

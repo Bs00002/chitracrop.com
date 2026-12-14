@@ -49,12 +49,28 @@ export default function ProductsPage({ onEnquire, onOpenBrochure }) {
     ? activeCategoryObj.description
     : `Explore all ${PRODUCTS.length} verified Chitra Crop Science formulations across Insecticides, Fungicides, Herbicides, PGR & Bio-Stimulants, and Fertilizers.`;
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://chitracropscience.in/' },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: 'https://chitracropscience.in/products' },
+      ...(activeCategoryObj
+        ? [{ '@type': 'ListItem', position: 3, name: activeCategoryObj.shortName, item: `https://chitracropscience.in/products/${activeCategoryObj.slug}` }]
+        : []),
+    ],
+  };
+
   return (
     <main>
       <SEO
         title={pageTitle}
         description={pageDesc}
         path={activeCategoryObj ? `/products/${activeCategoryObj.slug}` : '/products'}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
       <section className="ccs-page-hero">

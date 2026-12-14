@@ -54,8 +54,8 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 
 @admin.register(Enquiry)
 class EnquiryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'phone', 'city', 'enquiry_type', 'product_name', 'status', 'created_at')
-    list_filter = ('status', 'enquiry_type')
+    list_display = ('name', 'phone', 'city', 'crop', 'product_name', 'language', 'source', 'status', 'created_at')
+    list_filter = ('status', 'source', 'language', 'enquiry_type')
     list_editable = ('status',)
-    search_fields = ('name', 'phone', 'email', 'product_name', 'message')
+    search_fields = ('name', 'phone', 'email', 'crop', 'product_name', 'message')
     readonly_fields = ('created_at',)

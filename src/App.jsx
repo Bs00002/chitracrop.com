@@ -16,7 +16,9 @@ const CropSolutionsPage = lazy(() => import('./pages/CropSolutionsPage'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const TestimonialsPage = lazy(() => import('./pages/TestimonialsPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const ChitraAIChat = lazy(() => import('./components/ChitraAIChat'));
 const PrivacyPolicyPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const TermsPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.TermsPage })));
 
@@ -39,6 +41,8 @@ export default function App() {
                 <Route path="/catalogue" element={<Navigate to="/products" replace />} />
                 <Route path="/product/:slug" element={<ProductDetailPage onEnquire={setEnquiryProduct} />} />
                 <Route path="/crop-solutions" element={<CropSolutionsPage onEnquire={setEnquiryProduct} />} />
+                <Route path="/resources" element={<ResourcesPage />} />
+                <Route path="/resources/:slug" element={<ResourcesPage />} />
                 <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/testimonials" element={<TestimonialsPage />} />
                 <Route path="/contact" element={<ContactPage />} />
@@ -86,6 +90,9 @@ export default function App() {
 
           <EnquiryModal product={enquiryProduct} onClose={() => setEnquiryProduct(null)} />
           <BrochureModal open={brochureOpen} onClose={() => setBrochureOpen(false)} />
+          <Suspense fallback={null}>
+            <ChitraAIChat onEnquireProduct={setEnquiryProduct} />
+          </Suspense>
         </div>
       </BrowserRouter>
     </LanguageProvider>

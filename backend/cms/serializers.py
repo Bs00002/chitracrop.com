@@ -98,5 +98,9 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
 class EnquirySerializer(serializers.ModelSerializer):
     class Meta:
         model = Enquiry
-        fields = ['id', 'name', 'phone', 'email', 'city', 'enquiry_type', 'product_name', 'message', 'status', 'created_at']
+        fields = [
+            'id', 'name', 'phone', 'email', 'city', 'crop',
+            'enquiry_type', 'product_name', 'language', 'source',
+            'message', 'internal_notes', 'status', 'created_at',
+        ]
         read_only_fields = ['id', 'created_at']

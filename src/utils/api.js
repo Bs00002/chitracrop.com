@@ -151,6 +151,8 @@ export const api = {
   listEnquiries: () => request('/api/admin/enquiries/'),
   updateEnquiryStatus: (id, status) =>
     request(`/api/admin/enquiries/${id}/`, { method: 'PATCH', body: { status } }),
+  updateEnquiry: (id, payload) =>
+    request(`/api/admin/enquiries/${id}/`, { method: 'PATCH', body: payload }),
   deleteEnquiry: (id) =>
     request(`/api/admin/enquiries/${id}/`, { method: 'DELETE' }),
 };
