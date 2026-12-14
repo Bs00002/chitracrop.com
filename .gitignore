@@ -10,3 +10,9 @@ Chitra_Crop_Science_Catalogue_Updated_Address.pdf
 catlouge_CCS_-byJPu.pdf
 CHITRA 1.pdf
 watermark-removed-gemini_generated_video_2f0f2f61.mp4
+backend/db.sqlite3
+backend/uploads/
+backend/staticfiles/
+__pycache__/
+*.pyc
+backend/.env
