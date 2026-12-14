@@ -159,7 +159,7 @@ export function searchArticles(query, limit = 3) {
 export function classifyQuerySafety(query = '') {
   const q = query.toLowerCase();
   const unsafeMixing = /\b(mix|tank mix|combine|milana|mila ke|bhelvu|sathe)\b/.test(q) &&
-    /\b(pesticide|fungicide|insecticide|herbicide|spray|chemical|dawa|dawai|dava)\b/.test(q);
+    /\b(pesticides?|fungicides?|insecticides?|herbicides?|spray|chemicals?|dawa|dawai|dava)\b/.test(q);
   const priceOrStock = /\b(price|rate|cost|mrp|kitne ka|bhav|kimat|ketla|stock|available)\b/.test(q);
   const vagueSymptom = /\b(yellow|yellowing|peela|pila|drying|sukh|sukaro|spots|daag|curl|curling|sikud|falling|dropping|gir|wilting|dying)\b/.test(q) &&
     q.split(/\s+/).length <= 12;
