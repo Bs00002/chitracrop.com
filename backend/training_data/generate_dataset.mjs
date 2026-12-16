@@ -32,14 +32,16 @@ for (const p of VERIFIED_PRODUCTS) {
     ],
   });
 
-  // 2. Product FAQs
+  // 2. Product FAQs (all 684 verified Q&A pairs)
   for (const faq of p.faqs || []) {
-    if (faq?.q && faq?.a) {
+    const qText = faq?.question || faq?.q;
+    const aText = faq?.answer || faq?.a;
+    if (qText && aText) {
       rows.push({
         messages: [
           { role: 'system', content: SYSTEM },
-          { role: 'user', content: `${p.name}: ${faq.q}` },
-          { role: 'assistant', content: `${faq.a}\nSource: ${p.sourceUrl}` },
+          { role: 'user', content: `${p.name}: ${qText}` },
+          { role: 'assistant', content: `${aText}\nSource: ${p.sourceUrl}` },
         ],
       });
     }
@@ -90,7 +92,7 @@ rows.push({
     { role: 'user', content: 'Where is Chitra Crop Science located and how can I contact them?' },
     {
       role: 'assistant',
-      content: `Chitra Crop Science (founded ${COMPANY.founded} by ${COMPANY.founder}) is headquartered at ${COMPANY.locations[0].address}. Call/WhatsApp: ${COMPANY.contact.phoneFormatted}, Email: ${COMPANY.contact.email}.`,
+      content: `Chitra Crop Science (founded ${COMPANY.foundedYear} by ${COMPANY.founder}) is headquartered at ${COMPANY.locations[0].address}. Call/WhatsApp: ${COMPANY.contact.phoneFormatted}, Email: ${COMPANY.contact.email}.`,
     },
   ],
 });

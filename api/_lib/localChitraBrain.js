@@ -57,7 +57,7 @@ const L = {
 };
 
 function isCompanyQuery(q = '') {
-  return /\b(company|about|founder|jethu|2008|2022|gst|gstin|udyam|iso|address|office|plant|factory|godown|contact|phone|whatsapp|email|brochure|flipbook|review|reviews|dealer|distributor|indiamart|portal|erp|connect|categories|category|chitracropscience)\b/i.test(
+  return /\b(company|about chitra|about us|founder|jethu|2008|2022|gst|gstin|udyam|iso|address|office|plant|factory|godown|contact|phone|whatsapp|email|brochure|flipbook|review|reviews|dealer|distributor|indiamart|portal|erp|connect|categories|category|chitracropscience)\b/i.test(
     q
   );
 }
@@ -69,12 +69,14 @@ function isGreeting(q = '') {
 }
 
 function formatCompanyAnswer(lang) {
-  const locs = COMPANY.locations.map((loc) => `• ${loc.title}: ${loc.address}`).join('\n');
+  const locs = COMPANY.locations
+    .map((loc) => `• ${lang === 'hi' ? loc.label?.hi || loc.label?.en : loc.label?.en || loc.id}: ${loc.address}`)
+    .join('\n');
   const cats = CATEGORIES.map((c) => c.shortName).join(', ');
   if (lang === 'hi') {
     return [
       `चित्रा क्रॉप साइंस (${COMPANY.name}) — "${COMPANY.tagline}"`,
-      `• स्थापना: ${COMPANY.founded} (संस्थापक: ${COMPANY.founder})`,
+      `• स्थापना: ${COMPANY.foundedYear} (संस्थापक: ${COMPANY.founder})`,
       `• प्रमाणन: GSTIN ${COMPANY.credentials.gstin} | Udyam ${COMPANY.credentials.udyam} | ${COMPANY.credentials.iso}`,
       `• उत्पाद श्रेणियां (${CATEGORIES.length}): ${cats} (कुल 147 उत्पाद)`,
       `• संपर्क: ${COMPANY.contact.phoneFormatted} | ईमेल: ${COMPANY.contact.email}`,
@@ -86,7 +88,7 @@ function formatCompanyAnswer(lang) {
   if (lang === 'gu') {
     return [
       `ચિત્રા ક્રોપ સાયન્સ (${COMPANY.name}) — "${COMPANY.tagline}"`,
-      `• સ્થાપના: ${COMPANY.founded} (સ્થાપક: ${COMPANY.founder})`,
+      `• સ્થાપના: ${COMPANY.foundedYear} (સ્થાપક: ${COMPANY.founder})`,
       `• પ્રમાણપત્રો: GSTIN ${COMPANY.credentials.gstin} | Udyam ${COMPANY.credentials.udyam} | ${COMPANY.credentials.iso}`,
       `• ઉત્પાદન શ્રેણીઓ (${CATEGORIES.length}): ${cats} (કુલ 147 ઉત્પાદનો)`,
       `• સંપર્ક: ${COMPANY.contact.phoneFormatted} | ઇમેઇલ: ${COMPANY.contact.email}`,
@@ -97,7 +99,7 @@ function formatCompanyAnswer(lang) {
   }
   return [
     `${COMPANY.name} — "${COMPANY.tagline}"`,
-    `• Founded: ${COMPANY.founded} by ${COMPANY.founder} (registered partnership firm listed 2022 on IndiaMART)`,
+    `• Founded: ${COMPANY.foundedYear} by ${COMPANY.founder} (registered partnership firm listed 2022 on IndiaMART)`,
     `• Domains & Portals: ${COMPANY.domain}, https://chitracropscience.com | Dealer/ERP: CCS Connect (chitracropsciencepartners.com)`,
     `• Credentials: GSTIN ${COMPANY.credentials.gstin} | Udyam ${COMPANY.credentials.udyam} | ${COMPANY.credentials.iso}`,
     `• Market Presence: Active dealer & distributor network across Gujarat, Rajasthan, and India (IndiaMART: ${COMPANY.socials.indiamart})`,
@@ -119,7 +121,8 @@ function formatProductLine(p) {
   if (p.targetCrops?.length) parts.push(`  Target Crops: ${p.targetCrops.slice(0, 8).join(', ')}`);
   if (p.targetPests?.length) parts.push(`  Target Pests: ${p.targetPests.slice(0, 6).join(', ')}`);
   if (p.faqs?.length) {
-    parts.push(`  FAQ — ${p.faqs[0].q}: ${p.faqs[0].a}`);
+    const f0 = p.faqs[0];
+    parts.push(`  FAQ — ${f0.question || f0.q}: ${f0.answer || f0.a}`);
   }
   parts.push(`  Verified Page: ${p.sourceUrl}`);
   return parts.join('\n');

@@ -123,7 +123,7 @@ export function searchProducts(query, limit = 6) {
     const techL = `${p.technicalName} ${p.composition} ${p.activeIngredient} ${p.formulation}`.toLowerCase();
     const cropsL = p.targetCrops.join(' ').toLowerCase();
     const pestsL = p.targetPests.join(' ').toLowerCase();
-    const faqL = p.faqs.map((f) => `${f.q || ''} ${f.a || ''}`).join(' ').toLowerCase();
+    const faqL = p.faqs.map((f) => `${f.question || f.q || ''} ${f.answer || f.a || ''}`).join(' ').toLowerCase();
     const descL = `${p.description} ${p.keyBenefits.join(' ')} ${faqL}`.toLowerCase();
 
     if (nameL === q || slugL === q) score += 150;
@@ -198,7 +198,7 @@ export function buildVerifiedContext(query) {
   const companySummary = {
     name: COMPANY.name,
     tagline: COMPANY.tagline,
-    founded: COMPANY.founded,
+    founded: COMPANY.foundedYear,
     founder: COMPANY.founder,
     domain: COMPANY.domain,
     phone: COMPANY.contact.phoneFormatted,
@@ -208,7 +208,7 @@ export function buildVerifiedContext(query) {
     flipbookUrl: COMPANY.flipbookUrl,
     googleReviewUrl: COMPANY.googleReviewUrl,
     credentials: COMPANY.credentials,
-    locations: COMPANY.locations.map((l) => ({ title: l.title, address: l.address })),
+    locations: COMPANY.locations.map((l) => ({ title: l.label?.en || l.id, address: l.address })),
     categories: CATEGORIES.map((c) => ({ code: c.id, name: c.name, slug: c.slug, description: c.description })),
     totalProducts: VERIFIED_PRODUCTS.length,
     totalArticles: VERIFIED_ARTICLES.length,
