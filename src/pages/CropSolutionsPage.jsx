@@ -2,6 +2,8 @@ import SEO from '../components/SEO';
 import ProductCard from '../components/ProductCard';
 import { CROP_SOLUTIONS } from '../data/crops';
 import { PRODUCTS } from '../data/products';
+import { buildGeneralWhatsAppLink } from '../utils/whatsapp';
+import { MessageCircle } from 'lucide-react';
 
 export default function CropSolutionsPage({ onEnquire }) {
   return (
@@ -49,6 +51,22 @@ export default function CropSolutionsPage({ onEnquire }) {
                   {matched.map((p) => (
                     <ProductCard key={p.id} product={p} onEnquire={onEnquire} />
                   ))}
+                </div>
+                <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end' }}>
+                  <a
+                    href={buildGeneralWhatsAppLink({
+                      crop: crop.name,
+                      message: `Please recommend Chitra Crop Science inputs for ${crop.name}.`,
+                      sourcePage: '/crop-solutions',
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-sm"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  >
+                    <MessageCircle size={15} />
+                    <span>Enquire for {crop.name} on WhatsApp</span>
+                  </a>
                 </div>
               </div>
             );

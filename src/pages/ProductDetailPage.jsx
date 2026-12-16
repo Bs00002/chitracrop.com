@@ -16,6 +16,7 @@ import SEO from '../components/SEO';
 import ProductCard from '../components/ProductCard';
 const ProductBottle3D = lazy(() => import('../components/ProductBottle3D'));
 import { COMPANY, CATEGORIES, buildWhatsAppLink } from '../data/company';
+import { buildProductWhatsAppLink } from '../utils/whatsapp';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
 import { CATEGORY_HI, translateCropList, translateApplicationMethod } from '../data/translations';
@@ -217,13 +218,26 @@ export default function ProductDetailPage({ onEnquire }) {
                       <span>{appMethodTranslated}</span>
                     </div>
                   )}
-                  {product.dose && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                      <strong style={{ color: 'var(--forest)' }}>{t.product.dosage}</strong>
-                      <span style={{ textAlign: 'right' }}>{product.dose}</span>
-                    </div>
-                  )}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
+                    <strong style={{ color: 'var(--forest)' }}>{t.product.dosage}</strong>
+                    <span style={{ textAlign: 'right' }}>
+                      {product.dose || (lang === 'hi' ? 'लेबल देखें / कृषि विशेषज्ञ से पुष्टि करें' : 'Needs company confirmation — follow approved label')}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                    <strong style={{ color: 'var(--forest)' }}>{lang === 'hi' ? 'मूल्य' : 'Pricing'}</strong>
+                    <span style={{ textAlign: 'right', color: 'var(--green)', fontWeight: 700 }}>
+                      {lang === 'hi' ? 'मूल्य के लिए हमसे संपर्क करें' : 'Contact us for product pricing'}
+                    </span>
+                  </div>
                 </div>
+                {(!product.composition || !product.dose || !product.applicationMethod || !product.packSizes?.length) && (
+                  <p style={{ margin: '10px 0 0', fontSize: '0.78rem', color: '#92400e', background: '#fffbeb', padding: '7px 10px', borderRadius: 8, border: '1px solid #fde68a' }}>
+                    {lang === 'hi'
+                      ? 'नोट: कुछ तकनीकी विवरण कंपनी पुष्टि के लिए चिह्नित हैं। उपयोग से पहले स्वीकृत उत्पाद लेबल अवश्य पढ़ें।'
+                      : 'Note: Some technical fields are marked for company confirmation. Always follow the approved product label before application.'}
+                  </p>
+                )}
               </div>
 
               {/* Pack Sizes */}
@@ -254,7 +268,10 @@ export default function ProductDetailPage({ onEnquire }) {
                   <span>{t.product.enquire}: {product.name}</span>
                 </button>
                 <a
-                  href={buildWhatsAppLink(`Hello Chitra Crop Science, I would like information and availability for ${product.name}.`)}
+                  href={buildProductWhatsAppLink({
+                    product,
+                    sourcePage: `/product/${product.slug}`,
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-outline btn-lg"

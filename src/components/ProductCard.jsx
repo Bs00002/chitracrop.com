@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MessageCircle, ArrowRight } from 'lucide-react';
 import { COMPANY } from '../data/company';
+import { buildProductWhatsAppLink } from '../utils/whatsapp';
 import { useLanguage } from '../context/LanguageContext';
 import { CATEGORY_HI } from '../data/translations';
 
@@ -60,6 +61,20 @@ export default function ProductCard({ product, onEnquire }) {
             <MessageCircle size={14} />
             <span>{t.product.enquire}</span>
           </button>
+          <a
+            href={buildProductWhatsAppLink({
+              product,
+              sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/products',
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline btn-sm"
+            title={`WhatsApp enquiry for ${product.name}`}
+            aria-label={`WhatsApp enquiry for ${product.name}`}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 10px' }}
+          >
+            <MessageCircle size={14} />
+          </a>
         </div>
       </div>
     </article>

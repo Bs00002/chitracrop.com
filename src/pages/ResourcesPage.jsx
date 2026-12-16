@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Calendar, User } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, MessageCircle, User } from 'lucide-react';
 import SEO from '../components/SEO';
 import { ARTICLES } from '../data/articles';
+import { buildGeneralWhatsAppLink } from '../utils/whatsapp';
 
 export default function ResourcesPage() {
   const { slug } = useParams();
@@ -68,6 +69,23 @@ export default function ResourcesPage() {
 
             <div className="ccs-card" style={{ lineHeight: 1.8, color: 'var(--ink)', whiteSpace: 'pre-line' }}>
               {article.content || article.excerpt}
+            </div>
+            <div style={{ marginTop: 22, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+              <a
+                href={buildGeneralWhatsAppLink({
+                  crop: article.crop || '',
+                  productInterest: article.product_name || '',
+                  message: `I read "${article.title}" and would like guidance on Chitra Crop Science products.`,
+                  sourcePage: `/resources/${article.slug}`,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              >
+                <MessageCircle size={17} />
+                <span>Discuss on WhatsApp</span>
+              </a>
             </div>
           </div>
         </section>

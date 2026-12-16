@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, Phone, BookOpen } from 'lucide-react';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
+import { buildGeneralWhatsAppLink } from '../utils/whatsapp';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Navbar({ onOpenBrochure }) {
@@ -154,7 +155,7 @@ export default function Navbar({ onOpenBrochure }) {
               {t.nav.call}: {COMPANY.contact.phoneFormatted}
             </a>
             <a
-              href={buildWhatsAppLink('Hello Chitra Crop Science, I have a product enquiry.')}
+              href={buildGeneralWhatsAppLink({ sourcePage: '/mobile-menu' })}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary btn-block"

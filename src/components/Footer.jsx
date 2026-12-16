@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck, Star } from 'lucide-react';
+import { Phone, Mail, Instagram, Facebook, Linkedin, ExternalLink, ShieldCheck, Star, MessageCircle } from 'lucide-react';
 import { COMPANY, CATEGORIES } from '../data/company';
+import { buildGeneralWhatsAppLink } from '../utils/whatsapp';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Footer({ onOpenBrochure }) {
@@ -75,6 +76,15 @@ export default function Footer({ onOpenBrochure }) {
               </a>
               <a href={COMPANY.socials.googleReview} target="_blank" rel="noopener noreferrer" className="ccs-pill" style={{ background: 'rgba(245,158,11,0.2)', borderColor: 'rgba(245,158,11,0.55)', color: '#fde68a', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <Star size={14} fill="currentColor" /> {lang === 'hi' ? 'Google रिव्यू दें' : 'Google Review'}
+              </a>
+              <a
+                href={buildGeneralWhatsAppLink({ sourcePage: '/footer' })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ccs-pill"
+                style={{ background: 'rgba(34,197,94,0.2)', borderColor: 'rgba(34,197,94,0.55)', color: '#bbf7d0', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
+                <MessageCircle size={14} /> WhatsApp
               </a>
             </div>
           </div>

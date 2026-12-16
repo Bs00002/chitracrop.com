@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MessageCircle, ArrowRight } from 'lucide-react';
-import { buildWhatsAppLink } from '../data/company';
+import { buildProductWhatsAppLink } from '../utils/whatsapp';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
 import { CATEGORY_HI, HERO_ARC_TRANSLATIONS, HERO_PRODUCT_HI, translateCropList, translateApplicationMethod } from '../data/translations';
@@ -195,9 +195,10 @@ export default function HeroScene() {
                   </p>
                   <div className="agr-active-actions">
                     <a
-                      href={buildWhatsAppLink(
-                        `Hello Chitra Crop Science, I would like to enquire about ${activeItem.name}.`
-                      )}
+                      href={buildProductWhatsAppLink({
+                        product: activeItem,
+                        sourcePage: '/',
+                      })}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-primary"

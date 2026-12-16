@@ -1,31 +1,70 @@
 import { useState } from 'react';
 import { X, MessageCircle, Mail, Phone } from 'lucide-react';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
+import {
+  buildProductWhatsAppMessage,
+  buildWhatsAppWebFallback,
+  submitEnquiryToBackend,
+} from '../utils/whatsapp';
 
 export default function EnquiryModal({ product, onClose }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [crop, setCrop] = useState('');
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(null); // { messageText, backendStatus }
 
   if (!product) return null;
 
-  const buildMsg = () => {
-    const parts = [
-      `Hello Chitra Crop Science, I would like to enquire about *${product.name}* (${product.category}).`,
-    ];
-    if (name.trim()) parts.push(`Name: ${name.trim()}`);
-    if (phone.trim()) parts.push(`Phone: ${phone.trim()}`);
-    if (location.trim()) parts.push(`Village/City: ${location.trim()}`);
-    if (notes.trim()) parts.push(`Details: ${notes.trim()}`);
-    return parts.join('\n');
-  };
+  const sourcePage = typeof window !== 'undefined' ? window.location.pathname : `/product/${product.slug}`;
 
-  const handleSubmit = (e) => {
+  const buildMsg = () =>
+    buildProductWhatsAppMessage({
+      product,
+      name,
+      phone,
+      crop,
+      location,
+      message: notes,
+      sourcePage,
+    });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    window.open(buildWhatsAppLink(buildMsg()), '_blank', 'noopener,noreferrer');
+    setError('');
+    const digits = phone.replace(/\D/g, '');
+    if (name.trim().length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (digits.length < 10 || digits.length > 15) {
+      setError('Please enter a valid 10-15 digit mobile / WhatsApp number.');
+      return;
+    }
+
+    const msgText = buildMsg();
+    setSubmitting(true);
+
+    let backendStatus = { saved: false, error: null };
+    if (consent) {
+      backendStatus = await submitEnquiryToBackend({
+        name: name.trim(),
+        phone: phone.trim(),
+        city: location.trim(),
+        crop: crop.trim(),
+        product_name: product.name,
+        message: notes.trim() || `Enquiry for ${product.name} from ${sourcePage}`,
+        consent: true,
+      });
+    }
+
+    setSubmitting(false);
+    setSubmitted({ messageText: msgText, backendStatus });
+    window.open(buildWhatsAppLink(msgText), '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -38,7 +77,7 @@ export default function EnquiryModal({ product, onClose }) {
               {product.name}
             </h3>
             <div style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
-              {product.technicalName || product.category}
+              {product.technicalName || product.category} • Contact us for product pricing
             </div>
           </div>
           <button
@@ -78,36 +117,85 @@ export default function EnquiryModal({ product, onClose }) {
               onChange={(e) => setPhone(e.target.value)}
             />
           </div>
-          <div className="ccs-field">
-            <label htmlFor="enq-loc">Village / Taluka / District</label>
-            <input
-              id="enq-loc"
-              placeholder="e.g. Ahmedabad, Gujarat"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-            />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div className="ccs-field">
+              <label htmlFor="enq-crop">Crop (Optional)</label>
+              <input
+                id="enq-crop"
+                placeholder="e.g. Pomegranate, Cotton"
+                value={crop}
+                onChange={(e) => setCrop(e.target.value)}
+              />
+            </div>
+            <div className="ccs-field">
+              <label htmlFor="enq-loc">Village / District (Optional)</label>
+              <input
+                id="enq-loc"
+                placeholder="e.g. Ahmedabad, Gujarat"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
           </div>
           <div className="ccs-field">
-            <label htmlFor="enq-notes">Crop / Pack Size / Requirement</label>
+            <label htmlFor="enq-notes">Requirement / Pack Size / Message</label>
             <textarea
               id="enq-notes"
-              rows={3}
-              placeholder="Share your crop, acreage, or dealership requirement..."
+              rows={2}
+              placeholder="Share pack size, acreage, or dealership requirement..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
 
-          <button type="submit" className="btn btn-primary btn-block btn-lg" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.78rem', color: 'var(--muted)', marginBottom: 12, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              style={{ marginTop: 3 }}
+            />
+            <span>Also save my enquiry to Chitra Crop Science&apos;s support desk (optional).</span>
+          </label>
+
+          {error && (
+            <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: '#b91c1c', fontWeight: 600 }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn btn-primary btn-block btn-lg"
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+          >
             <MessageCircle size={18} />
-            <span>Send Enquiry via WhatsApp</span>
+            <span>{submitting ? 'Preparing WhatsApp...' : 'Send Enquiry via WhatsApp'}</span>
           </button>
         </form>
 
         {submitted && (
-          <p style={{ marginTop: 12, fontSize: '0.85rem', color: 'var(--green)', fontWeight: 600 }}>
-            WhatsApp enquiry opened! You can also call or email us directly below.
-          </p>
+          <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 12, background: '#f0f8f2', border: '1px solid #cce7d2', fontSize: '0.84rem' }}>
+            <div style={{ color: 'var(--forest)', fontWeight: 700 }}>
+              WhatsApp opened — please press <strong>Send</strong> in WhatsApp to deliver your enquiry to {COMPANY.contact.phoneFormatted}.
+            </div>
+            {consent && (
+              <div style={{ marginTop: 4, color: submitted.backendStatus.saved ? 'var(--green)' : '#92400e', fontSize: '0.78rem' }}>
+                {submitted.backendStatus.saved
+                  ? `Saved to support database (Ref #${submitted.backendStatus.id}).`
+                  : submitted.backendStatus.error}
+              </div>
+            )}
+            <a
+              href={buildWhatsAppWebFallback(submitted.messageText)}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: 'inline-block', marginTop: 6, fontWeight: 700, color: 'var(--green)' }}
+            >
+              WhatsApp app not opening? Open WhatsApp Web →
+            </a>
+          </div>
         )}
 
         <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>

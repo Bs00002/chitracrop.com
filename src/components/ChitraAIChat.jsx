@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
+import { buildProductWhatsAppLink } from '../utils/whatsapp';
 
 const WELCOME_MSG = {
   id: 'welcome',
@@ -367,6 +368,16 @@ export default function ChitraAIChat({ onEnquireProduct }) {
                             >
                               Enquire
                             </button>
+                            <a
+                              href={buildProductWhatsAppLink({
+                                product: p,
+                                sourcePage: 'chitra-ai',
+                              })}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              WhatsApp
+                            </a>
                           </div>
                         </div>
                       </div>

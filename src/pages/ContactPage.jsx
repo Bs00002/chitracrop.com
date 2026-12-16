@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { Phone, Mail, MessageCircle, Instagram, Facebook, Linkedin, ExternalLink } from 'lucide-react';
 import SEO from '../components/SEO';
 import { COMPANY, buildWhatsAppLink } from '../data/company';
+import {
+  buildGeneralWhatsAppMessage,
+  buildWhatsAppWebFallback,
+  submitEnquiryToBackend,
+} from '../utils/whatsapp';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function ContactPage() {
@@ -11,25 +16,55 @@ export default function ContactPage() {
     phone: '',
     email: '',
     city: '',
+    crop: '',
+    productInterest: '',
     enquiryType: 'Product Information',
     message: '',
   });
-  const [sent, setSent] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const text = [
-      `Hello Chitra Crop Science (${form.enquiryType}):`,
-      `Name: ${form.name}`,
-      `Phone: ${form.phone}`,
-      form.email ? `Email: ${form.email}` : '',
-      form.city ? `Location: ${form.city}` : '',
-      `Message: ${form.message}`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    setFormError('');
+    const digits = form.phone.replace(/\D/g, '');
+    if (form.name.trim().length < 2) {
+      setFormError('Please enter your full name.');
+      return;
+    }
+    if (digits.length < 10 || digits.length > 15) {
+      setFormError('Please enter a valid 10-15 digit mobile / WhatsApp number.');
+      return;
+    }
 
-    setSent(true);
+    const text = buildGeneralWhatsAppMessage({
+      name: form.name,
+      phone: form.phone,
+      location: form.city,
+      crop: form.crop,
+      productInterest: form.productInterest,
+      enquiryType: form.enquiryType,
+      message: form.email ? `${form.message}\nEmail: ${form.email}` : form.message,
+      sourcePage: '/contact',
+    });
+
+    setSubmitting(true);
+    let backendStatus = { saved: false, error: null };
+    if (consent) {
+      backendStatus = await submitEnquiryToBackend({
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        city: form.city.trim(),
+        crop: form.crop.trim(),
+        product_name: form.productInterest.trim(),
+        message: form.message.trim(),
+        consent: true,
+      });
+    }
+    setSubmitting(false);
+    setSent({ text, backendStatus });
     window.open(buildWhatsAppLink(text), '_blank', 'noopener,noreferrer');
   };
 
@@ -202,6 +237,26 @@ export default function ContactPage() {
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
                   />
                 </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div className="ccs-field">
+                    <label htmlFor="c-crop">{lang === 'hi' ? 'फसल (वैकल्पिक)' : 'Crop (Optional)'}</label>
+                    <input
+                      id="c-crop"
+                      placeholder="e.g. Pomegranate, Cotton"
+                      value={form.crop}
+                      onChange={(e) => setForm({ ...form, crop: e.target.value })}
+                    />
+                  </div>
+                  <div className="ccs-field">
+                    <label htmlFor="c-prod">{lang === 'hi' ? 'उत्पाद (वैकल्पिक)' : 'Product of Interest (Optional)'}</label>
+                    <input
+                      id="c-prod"
+                      placeholder="e.g. CCS-303, Azotech"
+                      value={form.productInterest}
+                      onChange={(e) => setForm({ ...form, productInterest: e.target.value })}
+                    />
+                  </div>
+                </div>
                 <div className="ccs-field">
                   <label htmlFor="c-type">{lang === 'hi' ? 'पूछताछ का विषय' : 'Enquiry Type'}</label>
                   <select
@@ -227,15 +282,52 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <button type="submit" className="btn btn-primary btn-lg btn-block" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                  <MessageCircle size={18} /> {lang === 'hi' ? 'व्हाट्सएप पर भेजें' : 'Submit via WhatsApp'}
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.82rem', color: 'var(--muted)', marginBottom: 14, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    style={{ marginTop: 3 }}
+                  />
+                  <span>
+                    {lang === 'hi'
+                      ? 'मैं अपनी पूछताछ को चिट्रा क्रॉप साइंस के सपोर्ट डेटाबेस में सुरक्षित करने की सहमति देता हूँ (वैकल्पिक)।'
+                      : 'I consent to Chitra Crop Science storing my enquiry in the support database (optional).'}
+                  </span>
+                </label>
+
+                {formError && (
+                  <p style={{ margin: '0 0 12px', color: '#b91c1c', fontWeight: 600, fontSize: '0.88rem' }}>
+                    {formError}
+                  </p>
+                )}
+
+                <button type="submit" disabled={submitting} className="btn btn-primary btn-lg btn-block" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  <MessageCircle size={18} /> {submitting ? 'Preparing WhatsApp...' : (lang === 'hi' ? 'व्हाट्सएप पर भेजें' : 'Submit via WhatsApp')}
                 </button>
               </form>
 
               {sent && (
-                <p style={{ marginTop: 14, color: 'var(--green)', fontWeight: 600, fontSize: '0.9rem' }}>
-                  WhatsApp enquiry window opened! You may also email us at {COMPANY.contact.email}.
-                </p>
+                <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: '#f0f8f2', border: '1px solid #cce7d2', fontSize: '0.88rem' }}>
+                  <div style={{ color: 'var(--forest)', fontWeight: 700 }}>
+                    WhatsApp opened — please press <strong>Send</strong> in WhatsApp so our team receives your enquiry.
+                  </div>
+                  {consent && (
+                    <div style={{ marginTop: 4, color: sent.backendStatus.saved ? 'var(--green)' : '#92400e', fontSize: '0.82rem' }}>
+                      {sent.backendStatus.saved
+                        ? `Saved to support database (Ref #${sent.backendStatus.id}).`
+                        : sent.backendStatus.error}
+                    </div>
+                  )}
+                  <a
+                    href={buildWhatsAppWebFallback(sent.text)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: 'inline-block', marginTop: 6, fontWeight: 700, color: 'var(--green)' }}
+                  >
+                    Open WhatsApp Web fallback →
+                  </a>
+                </div>
               )}
             </div>
           </div>
