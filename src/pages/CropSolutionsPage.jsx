@@ -3,9 +3,11 @@ import ProductCard from '../components/ProductCard';
 import { CROP_SOLUTIONS } from '../data/crops';
 import { PRODUCTS } from '../data/products';
 import { buildGeneralWhatsAppLink } from '../utils/whatsapp';
+import { useSiteData } from '../context/SiteDataContext';
 import { MessageCircle } from 'lucide-react';
 
 export default function CropSolutionsPage({ onEnquire }) {
+  const { crops: CROP_SOLUTIONS, products: PRODUCTS } = useSiteData();
   return (
     <main>
       <SEO

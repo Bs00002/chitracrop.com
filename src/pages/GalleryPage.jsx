@@ -2,6 +2,7 @@ import SEO from '../components/SEO';
 import { VERTICAL_REELS, MEDIA_PHOTOS } from '../data/media';
 import { VerticalReelCard } from '../components/VideoCards';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteData } from '../context/SiteDataContext';
 
 const RATAN_GOLD_REEL = {
   id: 'reel-ratan-gold',
@@ -16,6 +17,7 @@ const RATAN_GOLD_REEL = {
 
 export default function GalleryPage() {
   const { lang } = useLanguage();
+  const { photos: MEDIA_PHOTOS } = useSiteData();
 
   const galleryReels = [
     RATAN_GOLD_REEL,

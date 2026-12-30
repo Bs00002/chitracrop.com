@@ -4,9 +4,11 @@ import { ArrowLeft, BookOpen, Calendar, MessageCircle, User } from 'lucide-react
 import SEO from '../components/SEO';
 import { ARTICLES } from '../data/articles';
 import { buildGeneralWhatsAppLink } from '../utils/whatsapp';
+import { useSiteData } from '../context/SiteDataContext';
 
 export default function ResourcesPage() {
   const { slug } = useParams();
+  const { articles: ARTICLES } = useSiteData();
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {

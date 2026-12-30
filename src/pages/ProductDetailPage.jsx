@@ -19,16 +19,20 @@ import { COMPANY, CATEGORIES, buildWhatsAppLink } from '../data/company';
 import { buildProductWhatsAppLink } from '../utils/whatsapp';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteData } from '../context/SiteDataContext';
 import { CATEGORY_HI, translateCropList, translateApplicationMethod } from '../data/translations';
 
 export default function ProductDetailPage({ onEnquire }) {
   const { slug } = useParams();
   const { lang, t } = useLanguage();
+  const { products: PRODUCTS, categories: CATEGORIES, company: COMPANY } = useSiteData();
   const [viewMode, setViewMode] = useState('2d');
+  const [activeImage, setActiveImage] = useState(null);
   const product = PRODUCTS.find((p) => p.slug === slug);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setActiveImage(null);
   }, [slug]);
 
   if (!product) {
@@ -60,13 +64,14 @@ export default function ProductDetailPage({ onEnquire }) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
+    ...(product.sku ? { sku: product.sku } : {}),
     description: product.overview || product.description,
     brand: {
       '@type': 'Brand',
-      name: COMPANY.name,
+      name: product.brand || COMPANY.name,
     },
     category: product.category,
-    ...(product.image ? { image: `${COMPANY.domain}${product.image}` } : {}),
+    ...(product.image ? { image: product.image.startsWith('http') ? product.image : `${COMPANY.domain}${product.image}` } : {}),
   };
 
   const breadcrumbSchema = {
@@ -82,12 +87,47 @@ export default function ProductDetailPage({ onEnquire }) {
     ],
   };
 
+  const allGalleryImages = [
+    ...(product.image ? [{ url: product.image, alt: product.imageAlt || `${product.name} - ${COMPANY.name}` }] : []),
+    ...(product.extraImages || []),
+  ];
+  const displayImg = activeImage || product.image;
+
+  const visibleCustomSpecs = [...(product.customSpecs || [])]
+    .filter((s) => s && s.visible !== false && (s.name || s.value))
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+  const specRows = [
+    { label: lang === 'hi' ? 'ब्रांड' : 'Brand', val: product.brand || COMPANY.name },
+    { label: t.product.category, val: catLabel },
+    product.subcategory && { label: lang === 'hi' ? 'उप-श्रेणी' : 'Subcategory', val: product.subcategory },
+    product.sku && { label: 'SKU / Code', val: product.sku },
+    product.formulation && { label: t.product.formulation, val: product.formulation },
+    product.concentration && { label: lang === 'hi' ? 'सांद्रता' : 'Concentration', val: product.concentration },
+    product.technicalGrade && { label: lang === 'hi' ? 'ग्रेड' : 'Technical Grade', val: product.technicalGrade },
+    product.physicalAppearance && { label: lang === 'hi' ? 'रूप' : 'Physical Appearance', val: product.physicalAppearance },
+    product.composition && { label: t.product.composition, val: product.composition },
+    product.modeOfAction && { label: lang === 'hi' ? 'कार्य प्रणाली' : 'Mode of Action', val: product.modeOfAction },
+    product.applicationMethod && { label: t.product.applicationMethod, val: appMethodTranslated },
+    product.applicationFrequency && { label: lang === 'hi' ? 'छिड़काव अंतराल' : 'Application Frequency', val: product.applicationFrequency },
+    { label: t.product.dosage, val: product.dose || (lang === 'hi' ? 'लेबल देखें / कृषि विशेषज्ञ से पुष्टि करें' : 'Follow approved product label') },
+    product.packagingType && { label: lang === 'hi' ? 'पैकेजिंग प्रकार' : 'Packaging Type', val: product.packagingType },
+    product.shelfLife && { label: lang === 'hi' ? 'शेल्फ लाइफ' : 'Shelf Life', val: product.shelfLife },
+    product.compatibility && { label: lang === 'hi' ? 'संगतता' : 'Compatibility', val: product.compatibility },
+    ...visibleCustomSpecs.map((cs) => ({ label: cs.name, val: cs.value })),
+  ].filter(Boolean);
+
   return (
     <main>
       <SEO
         title={product.seoTitle || `${product.name} — ${product.category}`}
         description={product.seoDescription || product.overview || product.description}
         path={`/product/${product.slug}`}
+        noindex={product.status === 'draft' || product.status === 'inactive' || product.is_active === false}
+        ogTitle={product.ogTitle}
+        ogDescription={product.ogDescription}
+        image={product.image}
+        canonicalUrl={product.canonicalUrl}
       />
       <script
         type="application/ld+json"
@@ -148,17 +188,19 @@ export default function ProductDetailPage({ onEnquire }) {
                   style={{
                     background: 'linear-gradient(180deg, var(--tint-50), var(--tint-200))',
                     display: 'flex',
+                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
                     minHeight: 420,
                     padding: 28,
+                    gap: 16,
                   }}
                 >
-                  {product.image ? (
+                  {displayImg ? (
                     <img
-                      src={product.image}
-                      alt={`${product.name} - ${COMPANY.name}`}
-                      style={{ maxWidth: '100%', maxHeight: 380, objectFit: 'contain' }}
+                      src={displayImg}
+                      alt={product.imageAlt || `${product.name} - ${COMPANY.name}`}
+                      style={{ maxWidth: '100%', maxHeight: 360, objectFit: 'contain' }}
                     />
                   ) : (
                     <div style={{ textAlign: 'center', padding: 24 }}>
@@ -167,6 +209,28 @@ export default function ProductDetailPage({ onEnquire }) {
                         {product.name}
                       </div>
                       <div style={{ color: 'var(--green)', fontWeight: 600 }}>{catLabel}</div>
+                    </div>
+                  )}
+                  {allGalleryImages.length > 1 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                      {allGalleryImages.map((img, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setActiveImage(img.url)}
+                          style={{
+                            width: 54,
+                            height: 54,
+                            padding: 4,
+                            borderRadius: 10,
+                            background: '#fff',
+                            border: displayImg === img.url ? '2px solid var(--green)' : '1px solid var(--line)',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <img src={img.url} alt={img.alt} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -187,43 +251,31 @@ export default function ProductDetailPage({ onEnquire }) {
                 </div>
               )}
 
-              <p style={{ color: 'var(--muted)', lineHeight: 1.7, margin: '0 0 22px' }}>
-                {product.description || product.overview}
-              </p>
+              {product.overview && (
+                <p style={{ color: 'var(--muted)', lineHeight: 1.7, margin: '0 0 18px', fontSize: '1.02rem' }}>
+                  {product.overview}
+                </p>
+              )}
 
-              {/* Spec Table */}
+              {/* Technical Specifications Table */}
               <div className="ccs-card" style={{ padding: 18, marginBottom: 22, background: 'var(--tint-50)' }}>
                 <div style={{ display: 'grid', gap: 10, fontSize: '0.92rem' }}>
-                  {product.category && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
-                      <strong style={{ color: 'var(--forest)' }}>{t.product.category}</strong>
-                      <span>{catLabel}</span>
+                  {specRows.map((row) => (
+                    <div
+                      key={row.label}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        flexWrap: 'wrap',
+                        borderBottom: '1px solid var(--line)',
+                        paddingBottom: 8,
+                      }}
+                    >
+                      <strong style={{ color: 'var(--forest)' }}>{row.label}</strong>
+                      <span style={{ textAlign: 'right' }}>{row.val}</span>
                     </div>
-                  )}
-                  {product.formulation && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
-                      <strong style={{ color: 'var(--forest)' }}>{t.product.formulation}</strong>
-                      <span>{product.formulation}</span>
-                    </div>
-                  )}
-                  {product.composition && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
-                      <strong style={{ color: 'var(--forest)' }}>{t.product.composition}</strong>
-                      <span style={{ textAlign: 'right' }}>{product.composition}</span>
-                    </div>
-                  )}
-                  {product.applicationMethod && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
-                      <strong style={{ color: 'var(--forest)' }}>{t.product.applicationMethod}</strong>
-                      <span>{appMethodTranslated}</span>
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: '1px solid var(--line)', paddingBottom: 8 }}>
-                    <strong style={{ color: 'var(--forest)' }}>{t.product.dosage}</strong>
-                    <span style={{ textAlign: 'right' }}>
-                      {product.dose || (lang === 'hi' ? 'लेबल देखें / कृषि विशेषज्ञ से पुष्टि करें' : 'Needs company confirmation — follow approved label')}
-                    </span>
-                  </div>
+                  ))}
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                     <strong style={{ color: 'var(--forest)' }}>{lang === 'hi' ? 'मूल्य' : 'Pricing'}</strong>
                     <span style={{ textAlign: 'right', color: 'var(--green)', fontWeight: 700 }}>
@@ -231,13 +283,6 @@ export default function ProductDetailPage({ onEnquire }) {
                     </span>
                   </div>
                 </div>
-                {(!product.composition || !product.dose || !product.applicationMethod || !product.packSizes?.length) && (
-                  <p style={{ margin: '10px 0 0', fontSize: '0.78rem', color: '#92400e', background: '#fffbeb', padding: '7px 10px', borderRadius: 8, border: '1px solid #fde68a' }}>
-                    {lang === 'hi'
-                      ? 'नोट: कुछ तकनीकी विवरण कंपनी पुष्टि के लिए चिह्नित हैं। उपयोग से पहले स्वीकृत उत्पाद लेबल अवश्य पढ़ें।'
-                      : 'Note: Some technical fields are marked for company confirmation. Always follow the approved product label before application.'}
-                  </p>
-                )}
               </div>
 
               {/* Pack Sizes */}
@@ -338,6 +383,64 @@ export default function ProductDetailPage({ onEnquire }) {
               </div>
             )}
           </div>
+
+          {/* Full Description, Usage, Precautions & Storage */}
+          {(product.description || product.usageInstructions || product.precautions || product.storageInstructions) && (
+            <div className="ccs-grid-2" style={{ gap: 24, marginTop: 28 }}>
+              {product.description && (
+                <div className="ccs-card">
+                  <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '1.15rem' }}>
+                    {lang === 'hi' ? 'उत्पाद विवरण' : 'Full Product Description'}
+                  </h2>
+                  {/<[a-z][\s\S]*>/i.test(product.description) ? (
+                    <div
+                      style={{ color: 'var(--muted)', lineHeight: 1.7, fontSize: '0.94rem' }}
+                      dangerouslySetInnerHTML={{ __html: product.description }}
+                    />
+                  ) : (
+                    <p style={{ color: 'var(--muted)', lineHeight: 1.7, margin: 0, fontSize: '0.94rem' }}>
+                      {product.description}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(product.usageInstructions || product.precautions || product.storageInstructions) && (
+                <div className="ccs-card" style={{ display: 'grid', gap: 14 }}>
+                  {product.usageInstructions && (
+                    <div>
+                      <h3 style={{ margin: '0 0 6px', fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '1.02rem' }}>
+                        {lang === 'hi' ? 'उपयोग के निर्देश' : 'Usage Instructions'}
+                      </h3>
+                      <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.65 }}>
+                        {product.usageInstructions}
+                      </p>
+                    </div>
+                  )}
+                  {product.precautions && (
+                    <div>
+                      <h3 style={{ margin: '0 0 6px', fontFamily: 'var(--font-head)', color: '#92400e', fontSize: '1.02rem' }}>
+                        {lang === 'hi' ? 'सावधानियां एवं सुरक्षा' : 'Precautions & Safety Instructions'}
+                      </h3>
+                      <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.65 }}>
+                        {product.precautions}
+                      </p>
+                    </div>
+                  )}
+                  {product.storageInstructions && (
+                    <div>
+                      <h3 style={{ margin: '0 0 6px', fontFamily: 'var(--font-head)', color: 'var(--forest)', fontSize: '1.02rem' }}>
+                        {lang === 'hi' ? 'भंडारण निर्देश' : 'Storage Instructions'}
+                      </h3>
+                      <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.65 }}>
+                        {product.storageInstructions}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* FAQs */}
           {product.faqs?.length > 0 && (

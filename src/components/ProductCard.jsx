@@ -42,6 +42,22 @@ export default function ProductCard({ product, onEnquire }) {
         <div className="ccs-prod-tech">
           {product.technicalName || product.activeIngredient || product.subcategory}
         </div>
+        {product.overview && (
+          <p
+            style={{
+              margin: '4px 0 0',
+              fontSize: '0.8rem',
+              color: 'var(--muted)',
+              lineHeight: 1.45,
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }}
+          >
+            {product.overview}
+          </p>
+        )}
 
         <div className="ccs-prod-actions">
           <Link
@@ -49,7 +65,7 @@ export default function ProductCard({ product, onEnquire }) {
             className="btn btn-outline btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}
           >
-            <span>{t.product.details}</span>
+            <span>{lang === 'hi' ? 'उत्पाद देखें' : 'View Product'}</span>
             <ArrowRight size={14} />
           </Link>
           <button

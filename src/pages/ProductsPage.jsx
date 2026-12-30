@@ -6,10 +6,12 @@ import ProductCard from '../components/ProductCard';
 import { CATEGORIES } from '../data/company';
 import { PRODUCTS } from '../data/products';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteData } from '../context/SiteDataContext';
 import { CATEGORY_HI } from '../data/translations';
 
 export default function ProductsPage({ onEnquire, onOpenBrochure }) {
   const { lang, t } = useLanguage();
+  const { products: PRODUCTS, categories: CATEGORIES } = useSiteData();
   const { category } = useParams();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -17,7 +19,7 @@ export default function ProductsPage({ onEnquire, onOpenBrochure }) {
   const activeCategoryObj = useMemo(() => {
     if (!category) return null;
     return CATEGORIES.find((c) => c.slug === category.toLowerCase() || c.id.toLowerCase() === category.toLowerCase()) || null;
-  }, [category]);
+  }, [category, CATEGORIES]);
 
   useEffect(() => {
     window.scrollTo(0, 0);

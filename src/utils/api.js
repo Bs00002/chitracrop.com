@@ -105,13 +105,33 @@ export const api = {
     }
   },
   me: () => request('/api/admin/me/'),
+  changePassword: async (current_password, new_password) => {
+    const res = await request('/api/admin/change-password/', {
+      method: 'POST',
+      body: { current_password, new_password },
+    });
+    if (res?.token) setAdminToken(res.token);
+    return res;
+  },
+
+  // Dashboard Stats & Media Library
+  getStats: () => request('/api/admin/stats/'),
+  getMediaLibrary: () => request('/api/admin/media-library/'),
 
   // Categories
   listCategories: () => request('/api/admin/categories/'),
-  createCategory: (payload) =>
-    request('/api/admin/categories/', { method: 'POST', body: payload }),
-  updateCategory: (id, payload) =>
-    request(`/api/admin/categories/${id}/`, { method: 'PATCH', body: payload }),
+  createCategory: (formData) =>
+    request('/api/admin/categories/', {
+      method: 'POST',
+      body: formData,
+      isFormData: formData instanceof FormData,
+    }),
+  updateCategory: (id, formData) =>
+    request(`/api/admin/categories/${id}/`, {
+      method: 'PATCH',
+      body: formData,
+      isFormData: formData instanceof FormData,
+    }),
   deleteCategory: (id) =>
     request(`/api/admin/categories/${id}/`, { method: 'DELETE' }),
 
@@ -123,6 +143,42 @@ export const api = {
     request(`/api/admin/products/${id}/`, { method: 'PATCH', body: formData, isFormData: true }),
   deleteProduct: (id) =>
     request(`/api/admin/products/${id}/`, { method: 'DELETE' }),
+  uploadProductImages: (id, formData) =>
+    request(`/api/admin/products/${id}/upload-images/`, {
+      method: 'POST',
+      body: formData,
+      isFormData: true,
+    }),
+  deleteProductImage: (id, imageId) =>
+    request(`/api/admin/products/${id}/delete-image/${imageId}/`, { method: 'DELETE' }),
+  duplicateProduct: (id) =>
+    request(`/api/admin/products/${id}/duplicate/`, { method: 'POST' }),
+  bulkProductAction: (payload) =>
+    request('/api/admin/products/bulk-action/', { method: 'POST', body: payload }),
+  previewProductImport: (formData) =>
+    request('/api/admin/products/import-preview/', {
+      method: 'POST',
+      body: formData,
+      isFormData: true,
+    }),
+  confirmProductImport: (payload) =>
+    request('/api/admin/products/import-confirm/', { method: 'POST', body: payload }),
+  downloadBlob: async (path, filename) => {
+    const token = getAdminToken();
+    const res = await fetch(`${getApiBase()}${path}`, {
+      headers: token ? { Authorization: `Token ${token}` } : {},
+    });
+    if (!res.ok) throw new Error(`Download failed (HTTP ${res.status})`);
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  },
 
   // Videos
   listVideos: () => request('/api/admin/videos/'),
@@ -137,10 +193,51 @@ export const api = {
   listPhotos: () => request('/api/admin/photos/'),
   createPhoto: (formData) =>
     request('/api/admin/photos/', { method: 'POST', body: formData, isFormData: true }),
+  bulkUploadPhotos: (formData) =>
+    request('/api/admin/photos/bulk-upload/', { method: 'POST', body: formData, isFormData: true }),
   updatePhoto: (id, formData) =>
     request(`/api/admin/photos/${id}/`, { method: 'PATCH', body: formData, isFormData: true }),
   deletePhoto: (id) =>
     request(`/api/admin/photos/${id}/`, { method: 'DELETE' }),
+
+  // Articles / Blog
+  listArticles: () => request('/api/admin/articles/'),
+  createArticle: (formData) =>
+    request('/api/admin/articles/', {
+      method: 'POST',
+      body: formData,
+      isFormData: formData instanceof FormData,
+    }),
+  updateArticle: (id, formData) =>
+    request(`/api/admin/articles/${id}/`, {
+      method: 'PATCH',
+      body: formData,
+      isFormData: formData instanceof FormData,
+    }),
+  deleteArticle: (id) =>
+    request(`/api/admin/articles/${id}/`, { method: 'DELETE' }),
+
+  // Crop Profiles
+  listCrops: () => request('/api/admin/crops/'),
+  createCrop: (payload) =>
+    request('/api/admin/crops/', { method: 'POST', body: payload }),
+  updateCrop: (id, payload) =>
+    request(`/api/admin/crops/${id}/`, { method: 'PATCH', body: payload }),
+  deleteCrop: (id) =>
+    request(`/api/admin/crops/${id}/`, { method: 'DELETE' }),
+
+  // Website Content Sections
+  listContent: () => request('/api/admin/content/'),
+  createContent: (payload) =>
+    request('/api/admin/content/', { method: 'POST', body: payload }),
+  updateContent: (id, payload) =>
+    request(`/api/admin/content/${id}/`, { method: 'PATCH', body: payload }),
+
+  // FAQs
+  listFaqs: (q = '') =>
+    request(`/api/admin/faqs/${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+  mutateFaq: (payload) =>
+    request('/api/admin/faqs/', { method: 'POST', body: payload }),
 
   // Site Settings
   getSettings: () => request('/api/admin/settings/current/'),
@@ -155,4 +252,14 @@ export const api = {
     request(`/api/admin/enquiries/${id}/`, { method: 'PATCH', body: payload }),
   deleteEnquiry: (id) =>
     request(`/api/admin/enquiries/${id}/`, { method: 'DELETE' }),
+
+  // Admin Users & Activity Logs
+  listUsers: () => request('/api/admin/users/'),
+  createUser: (payload) =>
+    request('/api/admin/users/', { method: 'POST', body: payload }),
+  updateUser: (id, payload) =>
+    request(`/api/admin/users/${id}/`, { method: 'PATCH', body: payload }),
+  deleteUser: (id) =>
+    request(`/api/admin/users/${id}/`, { method: 'DELETE' }),
+  listActivityLogs: () => request('/api/admin/activity-logs/'),
 };

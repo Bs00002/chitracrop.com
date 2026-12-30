@@ -59,3 +59,36 @@ class EnquiryAdmin(admin.ModelAdmin):
     list_editable = ('status',)
     search_fields = ('name', 'phone', 'email', 'crop', 'product_name', 'message')
     readonly_fields = ('created_at',)
+
+
+from .models import AdminActivityLog, Article, CropProfile, ProductImage, WebsiteContent
+
+
+@admin.register(ProductImage)
+class ProductImageAdmin(admin.ModelAdmin):
+    list_display = ('product', 'alt_text', 'order', 'created_at')
+
+
+@admin.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'crop', 'is_published', 'created_at')
+    list_filter = ('category', 'is_published')
+    search_fields = ('title', 'crop', 'product_name')
+
+
+@admin.register(CropProfile)
+class CropProfileAdmin(admin.ModelAdmin):
+    list_display = ('name', 'crop_id', 'season', 'order', 'is_active')
+    list_editable = ('order', 'is_active')
+
+
+@admin.register(WebsiteContent)
+class WebsiteContentAdmin(admin.ModelAdmin):
+    list_display = ('section_key', 'title', 'is_active', 'updated_at')
+
+
+@admin.register(AdminActivityLog)
+class AdminActivityLogAdmin(admin.ModelAdmin):
+    list_display = ('username', 'action', 'module', 'object_repr', 'created_at')
+    list_filter = ('action', 'module')
+    readonly_fields = ('user', 'username', 'action', 'module', 'object_repr', 'details', 'created_at')

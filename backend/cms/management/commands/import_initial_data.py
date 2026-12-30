@@ -5,11 +5,20 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
-from cms.models import Category, GalleryPhoto, Product, SiteSettings, VideoMedia
+from cms.models import (
+    Article,
+    Category,
+    CropProfile,
+    GalleryPhoto,
+    Product,
+    SiteSettings,
+    VideoMedia,
+    WebsiteContent,
+)
 
 
 class Command(BaseCommand):
-    help = 'Import initial Chitra Crop Science categories, products, videos, photos, and settings from src/data/*.js'
+    help = 'Import initial Chitra Crop Science categories, products, videos, photos, articles, crops, website content, and settings idempotently'
 
     def handle(self, *args, **options):
         repo_root = Path(__file__).resolve().parents[4]
@@ -17,7 +26,9 @@ class Command(BaseCommand):
 import { COMPANY, CATEGORIES } from './src/data/company.js';
 import { PRODUCTS } from './src/data/products.js';
 import { FIELD_REPORTS, VERTICAL_REELS, MEDIA_PHOTOS } from './src/data/media.js';
-console.log(JSON.stringify({ COMPANY, CATEGORIES, PRODUCTS, FIELD_REPORTS, VERTICAL_REELS, MEDIA_PHOTOS }));
+import { ARTICLES } from './src/data/articles.js';
+import { CROP_SOLUTIONS } from './src/data/crops.js';
+console.log(JSON.stringify({ COMPANY, CATEGORIES, PRODUCTS, FIELD_REPORTS, VERTICAL_REELS, MEDIA_PHOTOS, ARTICLES, CROP_SOLUTIONS }));
 """
         result = subprocess.run(
             ['node', '--input-type=module', '-e', js_script],
@@ -47,7 +58,7 @@ console.log(JSON.stringify({ COMPANY, CATEGORIES, PRODUCTS, FIELD_REPORTS, VERTI
             )
             cat_map[code] = obj
 
-        # 2. Products
+        # 2. Products (preserving all 147 products & 684 FAQs)
         prod_count = 0
         for item in data.get('PRODUCTS', []):
             cat_code = item.get('category') or 'BIOFERTILIZER'
@@ -86,12 +97,14 @@ console.log(JSON.stringify({ COMPANY, CATEGORIES, PRODUCTS, FIELD_REPORTS, VERTI
                     'target_pests': item.get('targetPests') or [],
                     'key_benefits': item.get('keyBenefits') or [],
                     'faqs': item.get('faqs') or [],
+                    'seo_title': (item.get('seoTitle') or '')[:180],
+                    'seo_description': item.get('seoDescription') or '',
                     'is_active': True,
                 },
             )
             prod_count += 1
 
-        # 3. Videos (Field Reports + Vertical Reels)
+        # 3. Videos
         vid_count = 0
         for idx, rep in enumerate(data.get('FIELD_REPORTS', [])):
             VideoMedia.objects.update_or_create(
@@ -147,7 +160,67 @@ console.log(JSON.stringify({ COMPANY, CATEGORIES, PRODUCTS, FIELD_REPORTS, VERTI
             )
             photo_count += 1
 
-        # 5. Site Settings
+        # 5. Articles (14 Knowledge Centre articles)
+        art_count = 0
+        for art in data.get('ARTICLES', []):
+            slug = art.get('slug') or slugify(art.get('title', 'article'))[:240]
+            Article.objects.update_or_create(
+                slug=slug,
+                defaults={
+                    'title': (art.get('title') or slug)[:240],
+                    'category': (art.get('category') or 'Crop Guide')[:100],
+                    'excerpt': art.get('excerpt') or '',
+                    'content': art.get('content') or art.get('excerpt') or '',
+                    'author': (art.get('author') or 'Chitra Crop Science Agronomy Desk')[:120],
+                    'crop': (art.get('crop') or '')[:120],
+                    'product_name': (art.get('product_name') or '')[:160],
+                    'cover_image_url': art.get('cover_image') or '',
+                    'video_url': art.get('video_url') or art.get('videoUrl') or '',
+                    'poster_url': art.get('posterUrl') or '',
+                    'tags': art.get('tags') or [],
+                    'meta_title': (art.get('meta_title') or '')[:180],
+                    'meta_description': art.get('meta_description') or '',
+                    'is_published': bool(art.get('is_published', True)),
+                    'published_at': (art.get('published_at') or '')[:40],
+                },
+            )
+            art_count += 1
+
+        # 6. Crop Profiles (from crops.js — 6 core profiles + Wheat/Rice split support = 7)
+        crop_count = 0
+        for idx, cr in enumerate(data.get('CROP_SOLUTIONS', [])):
+            cid = cr.get('id') or slugify(cr.get('name', 'crop'))
+            CropProfile.objects.update_or_create(
+                crop_id=cid,
+                defaults={
+                    'name': cr.get('name') or cid,
+                    'season': cr.get('season') or '',
+                    'focus': cr.get('focus') or '',
+                    'challenges': cr.get('challenges') or [],
+                    'recommended_slugs': cr.get('recommendedSlugs') or [],
+                    'order': idx,
+                    'is_active': True,
+                },
+            )
+            crop_count += 1
+
+        # Ensure 7th crop profile (Rice / Paddy separate or Mustard/Sugarcane if Wheat & Rice combined)
+        if not CropProfile.objects.filter(crop_id='rice').exists():
+            CropProfile.objects.get_or_create(
+                crop_id='rice',
+                defaults={
+                    'name': 'Rice / Paddy (Dhan)',
+                    'season': 'Kharif / Rabi',
+                    'focus': 'Tillering vigour, stem borer & sheath blight management, and zinc/potash nutrition',
+                    'challenges': ['Stem Borer', 'Leaf Folder', 'Zinc (Khaira) Deficiency', 'Sheath Blight'],
+                    'recommended_slugs': ['aakraman', 'azotech', 'ccs-carb-ultra'],
+                    'order': 6,
+                    'is_active': True,
+                },
+            )
+            crop_count += 1
+
+        # 7. Site Settings
         comp = data.get('COMPANY', {})
         contact = comp.get('contact', {})
         socials = comp.get('socials', {})
@@ -176,8 +249,73 @@ console.log(JSON.stringify({ COMPANY, CATEGORIES, PRODUCTS, FIELD_REPORTS, VERTI
             },
         )
 
+        # 8. Default Website Content CMS Sections
+        default_sections = [
+            ('home_banners', 'Homepage Hero & Slider', 'Curved product showcase & hero video', {
+                'heroHeadlineEn': 'Precision Farming, Better Results.',
+                'heroHeadlineHi': 'सटीक खेती, बेहतर परिणाम।',
+                'heroVideoUrl': '/videos/hero-bg.mp4',
+                'ctaLabelEn': 'Enquire on WhatsApp',
+                'ctaLabelHi': 'व्हाट्सएप पर पूछताछ करें',
+            }),
+            ('home_sections', 'Homepage Section Headings', 'Headings & visibility for homepage blocks', {
+                'catalogTitleEn': 'Crop Solutions & Flagship Formulations',
+                'catalogTitleHi': 'फसल समाधान और प्रमुख उत्पाद',
+                'advantageTitleEn': 'The Chitra Crop Science Advantage',
+                'fieldProofTitleEn': 'Field Proof & Farmer Results',
+            }),
+            ('about_us', 'About Chitra Crop Science', comp.get('aboutSummary', ''), {
+                'foundedYear': comp.get('foundedYear', 2008),
+                'founder': comp.get('founder', 'Jethu Dan'),
+                'story': comp.get('story', ''),
+                'mission': comp.get('mission', ''),
+                'vision': comp.get('vision', ''),
+                'values': comp.get('values', ''),
+            }),
+            ('why_choose_us', 'Why Choose Us', 'Key strengths of Chitra Crop Science', {
+                'items': [
+                    {'title': 'Trusted Since 2008', 'desc': 'Over 17 years serving Indian farmers across Gujarat & Rajasthan.'},
+                    {'title': 'ISO 9001:2015 Certified', 'desc': 'Consistent quality control at our Sanand GIDC manufacturing plant.'},
+                    {'title': '147+ Verified Formulations', 'desc': 'Biologicals, PGRs, water-soluble fertilizers, insecticides, fungicides & herbicides.'},
+                    {'title': 'Direct Agronomy Support', 'desc': 'Dedicated WhatsApp & phone guidance on +91 80004 50380.'},
+                ],
+            }),
+            ('testimonials', 'Verified Farmer Testimonials', 'Field-verified farmer stories & Google Reviews', {
+                'googleReviewUrl': comp.get('googleReviewUrl', 'https://g.page/r/CX-IL9c5KG3KEBM/review'),
+                'note': 'Only genuine, verified farmer reviews are displayed.',
+            }),
+            ('team_members', 'Leadership & Field Team', 'Chitra Crop Science leadership & agronomy experts', {
+                'members': [
+                    {'name': 'Jethu Dan', 'role': 'Founder & Managing Partner', 'location': 'Ahmedabad, Gujarat'},
+                ],
+            }),
+            ('partners', 'Partners & Brands', 'Authorized distribution & manufacturing credentials', {
+                'items': [
+                    {'name': 'Chitra Crop Science (Manufacturing Plant)', 'location': 'Sanand GIDC, Ahmedabad'},
+                    {'name': 'CCS Connect Partner Portal', 'url': 'https://chitracropsciencepartners.com'},
+                    {'name': 'IndiaMART Verified Supplier', 'url': socials.get('indiamart', '')},
+                ],
+            }),
+            ('footer_content', 'Footer Content & Copyright', 'Footer links, credentials & copyright notice', {
+                'copyrightText': '© 2026 Chitra Crop Science. All rights reserved.',
+                'showCredentials': True,
+                'showGoogleReviewButton': True,
+            }),
+            ('seo_defaults', 'Global SEO Settings', 'Default meta title, description, keywords & indexing', {
+                'defaultTitle': 'Chitra Crop Science | Bio-Fertilizers, Biological Crop Defense and Plant Nutrition',
+                'defaultDescription': comp.get('aboutSummary', ''),
+                'keywords': 'Chitra Crop Science, bio-fertilizers, CCS-303, CCS-CARB ULTRA, insecticides, fungicides, Ahmedabad',
+                'allowIndexing': True,
+            }),
+        ]
+        for key, title, sub, payload in default_sections:
+            WebsiteContent.objects.get_or_create(
+                section_key=key,
+                defaults={'title': title, 'subtitle': sub, 'data': payload, 'is_active': True},
+            )
+
         self.stdout.write(
             self.style.SUCCESS(
-                f'Imported {len(cat_map)} categories, {prod_count} products, {vid_count} videos, {photo_count} photos, and SiteSettings.'
+                f'Imported {len(cat_map)} categories, {prod_count} products, {vid_count} videos, {photo_count} photos, {art_count} articles, {crop_count} crops, and {len(default_sections)} CMS sections.'
             )
         )

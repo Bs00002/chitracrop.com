@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  BookOpen,
   CheckCircle2,
+  ChevronDown,
+  Copy,
   ExternalLink,
+  FileSpreadsheet,
   FolderPlus,
+  Globe,
+  HelpCircle,
   Image as ImageIcon,
+  LayoutDashboard,
   Lock,
   LogOut,
   Mail,
+  Menu,
   Package,
   Pencil,
   Plus,
@@ -14,18 +23,33 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sprout,
   Trash2,
+  User,
   Video,
   X,
 } from 'lucide-react';
 import { api, getAdminToken, getApiBase, setApiBase } from '../utils/api';
+import { useSiteData } from '../context/SiteDataContext';
 import SEO from '../components/SEO';
+import AdminOverview from '../components/admin/AdminOverview';
+import ProductFormModal from '../components/admin/ProductFormModal';
+import ProductImportExportModal from '../components/admin/ProductImportExportModal';
+import {
+  AdminUsersAndSecurityPanel,
+  FaqManagerPanel,
+  SeoManagerPanel,
+  WebsiteContentPanel,
+} from '../components/admin/AdminSecondaryModules';
 
 const EMPTY_PRODUCT = {
   name: '',
+  sku: '',
   slug: '',
+  brand: 'Chitra Crop Science',
   category: '',
   subcategory: '',
+  status: 'active',
   featured: false,
   is_active: true,
   image_url: '',
@@ -33,14 +57,41 @@ const EMPTY_PRODUCT = {
   activeIngredient: '',
   composition: '',
   formulation: '',
+  concentration: '',
+  technical_grade: '',
+  physical_appearance: '',
+  mode_of_action: '',
   product_type: '',
   dose: '',
   applicationMethod: '',
+  application_frequency: '',
+  compatibility: '',
+  precautions: '',
+  storage_instructions: '',
+  shelf_life: '',
+  packaging_type: '',
+  unit_of_measurement: '',
+  stock_quantity: '',
+  batch_number: '',
+  manufacturing_date: '',
+  expiry_date: '',
   overview: '',
   description: '',
+  usage_instructions: '',
+  seo_title: '',
+  seo_description: '',
+  focus_keyword: '',
+  secondary_keywords: '',
+  image_alt: '',
+  canonical_url: '',
+  og_title: '',
+  og_description: '',
   packSizesText: '',
   targetCropsText: '',
   targetPestsText: '',
+  keyFeaturesText: '',
+  keyBenefitsText: '',
+  customSpecs: [],
 };
 
 const EMPTY_CATEGORY = {
@@ -50,6 +101,33 @@ const EMPTY_CATEGORY = {
   short_name: '',
   description: '',
   accent: '#1f6b35',
+  order: 0,
+  is_active: true,
+};
+
+const EMPTY_ARTICLE = {
+  title: '',
+  slug: '',
+  category: 'Crop Guide',
+  crop: '',
+  product_name: '',
+  author: 'Chitra Crop Science Agronomy Desk',
+  excerpt: '',
+  content: '',
+  meta_title: '',
+  meta_description: '',
+  is_published: true,
+};
+
+const EMPTY_CROP = {
+  crop_id: '',
+  name: '',
+  season: '',
+  focus: '',
+  challengesText: '',
+  recommendedText: '',
+  irrigation: '',
+  nutrition: '',
   order: 0,
   is_active: true,
 };
@@ -74,40 +152,68 @@ const EMPTY_VIDEO = {
 const EMPTY_PHOTO = {
   title_en: '',
   title_hi: '',
+  description: '',
   category: 'Social Creative',
   image_url: '',
   order: 0,
   is_active: true,
 };
 
+const PAGE_SIZE = 20;
+
 export default function AdminPage() {
+  const { refreshSiteData } = useSiteData();
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [apiUrlInput, setApiUrlInput] = useState(getApiBase());
+  const [showServerField, setShowServerField] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
+  const [pwdForm, setPwdForm] = useState({ current: '', next: '', confirm: '' });
+  const [pwdError, setPwdError] = useState('');
+  const [changingPwd, setChangingPwd] = useState(false);
 
-  const [activeTab, setActiveTab] = useState('products');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [toast, setToast] = useState(null);
   const [loadingData, setLoadingData] = useState(false);
 
+  const [stats, setStats] = useState(null);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [videos, setVideos] = useState([]);
   const [photos, setPhotos] = useState([]);
+  const [articles, setArticles] = useState([]);
+  const [crops, setCrops] = useState([]);
+  const [contents, setContents] = useState([]);
+  const [faqs, setFaqs] = useState([]);
   const [settings, setSettings] = useState(null);
   const [enquiries, setEnquiries] = useState([]);
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [activityLogs, setActivityLogs] = useState([]);
 
-  // Filters & Modals
   const [prodQuery, setProdQuery] = useState('');
   const [prodCatFilter, setProdCatFilter] = useState('ALL');
+  const [prodBrandFilter, setProdBrandFilter] = useState('ALL');
+  const [prodStatusFilter, setProdStatusFilter] = useState('ALL');
+  const [prodSort, setProdSort] = useState('featured');
+  const [selectedProdIds, setSelectedProdIds] = useState([]);
+  const [importExportOpen, setImportExportOpen] = useState(false);
+  const [bulkCatTarget, setBulkCatTarget] = useState('');
+  const [prodPage, setProdPage] = useState(1);
+  const [enqFilter, setEnqFilter] = useState('ALL');
+  const [enqQuery, setEnqQuery] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState('');
 
-  const [prodModal, setProdModal] = useState(null); // null or { mode: 'create'|'edit', id?, data, imageFile }
+  const [prodModal, setProdModal] = useState(null);
   const [catModal, setCatModal] = useState(null);
   const [vidModal, setVidModal] = useState(null);
   const [photoModal, setPhotoModal] = useState(null);
+  const [artModal, setArtModal] = useState(null);
+  const [cropModal, setCropModal] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const notify = useCallback((msg, type = 'success') => {
@@ -118,26 +224,55 @@ export default function AdminPage() {
   const loadAllData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [cats, prods, vids, pics, cfg, enqs] = await Promise.all([
-        api.listCategories(),
-        api.listProducts(),
-        api.listVideos(),
-        api.listPhotos(),
-        api.getSettings(),
-        api.listEnquiries(),
+      const [
+        st,
+        cats,
+        prods,
+        vids,
+        pics,
+        arts,
+        crps,
+        cnts,
+        fq,
+        cfg,
+        enqs,
+        usrs,
+        logs,
+      ] = await Promise.all([
+        api.getStats().catch(() => null),
+        api.listCategories().catch(() => []),
+        api.listProducts().catch(() => []),
+        api.listVideos().catch(() => []),
+        api.listPhotos().catch(() => []),
+        api.listArticles().catch(() => []),
+        api.listCrops().catch(() => []),
+        api.listContent().catch(() => []),
+        api.listFaqs().catch(() => ({ results: [] })),
+        api.getSettings().catch(() => ({})),
+        api.listEnquiries().catch(() => []),
+        api.listUsers().catch(() => []),
+        api.listActivityLogs().catch(() => []),
       ]);
+      setStats(st);
       setCategories(cats || []);
       setProducts(prods || []);
       setVideos(vids || []);
       setPhotos(pics || []);
+      setArticles(arts || []);
+      setCrops(crps || []);
+      setContents(cnts || []);
+      setFaqs(fq?.results || []);
       setSettings(cfg || {});
       setEnquiries(enqs || []);
+      setAdminUsers(usrs || []);
+      setActivityLogs(Array.isArray(logs) ? logs : logs?.results || []);
+      refreshSiteData();
     } catch (err) {
       notify(err.message || 'Failed to load admin data', 'error');
     } finally {
       setLoadingData(false);
     }
-  }, [notify]);
+  }, [notify, refreshSiteData]);
 
   useEffect(() => {
     const token = getAdminToken();
@@ -149,11 +284,9 @@ export default function AdminPage() {
       .me()
       .then((me) => {
         setUser(me);
-        loadAllData();
+        if (!me.must_change_password) loadAllData();
       })
-      .catch(() => {
-        setUser(null);
-      })
+      .catch(() => setUser(null))
       .finally(() => setCheckingAuth(false));
   }, [loadAllData]);
 
@@ -164,9 +297,17 @@ export default function AdminPage() {
     try {
       setApiBase(apiUrlInput);
       const res = await api.login(username.trim(), password);
-      setUser({ username: res.username, is_superuser: res.is_superuser, is_staff: true });
+      setUser({
+        username: res.username,
+        is_superuser: res.is_superuser,
+        role: res.role || 'super_admin',
+        is_staff: true,
+        must_change_password: Boolean(res.must_change_password),
+      });
       setPassword('');
-      await loadAllData();
+      if (!res.must_change_password) {
+        await loadAllData();
+      }
     } catch (err) {
       setAuthError(err.message || 'Login failed. Check Django server & credentials.');
     } finally {
@@ -181,25 +322,63 @@ export default function AdminPage() {
     setCategories([]);
   };
 
+  const productBrands = useMemo(() => {
+    const set = new Set(products.map((p) => p.brand || 'Chitra Crop Science').filter(Boolean));
+    return Array.from(set).sort();
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const q = prodQuery.trim().toLowerCase();
-    return products.filter((p) => {
+    const list = products.filter((p) => {
       if (prodCatFilter !== 'ALL' && String(p.category) !== String(prodCatFilter)) return false;
+      if (prodBrandFilter !== 'ALL' && (p.brand || 'Chitra Crop Science') !== prodBrandFilter) return false;
+      const st = p.status || (p.is_active ? 'active' : 'inactive');
+      if (prodStatusFilter !== 'ALL' && st !== prodStatusFilter) return false;
       if (!q) return true;
       return (
         p.name?.toLowerCase().includes(q) ||
+        p.sku?.toLowerCase().includes(q) ||
         p.technicalName?.toLowerCase().includes(q) ||
         p.category_code?.toLowerCase().includes(q)
       );
     });
-  }, [products, prodQuery, prodCatFilter]);
+    if (prodSort === 'updated') {
+      return [...list].sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
+    }
+    if (prodSort === 'name') {
+      return [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
+    return list;
+  }, [products, prodQuery, prodCatFilter, prodBrandFilter, prodStatusFilter, prodSort]);
 
-  // --- Product CRUD ---
+  const totalProdPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const pagedProducts = filteredProducts.slice((prodPage - 1) * PAGE_SIZE, prodPage * PAGE_SIZE);
+
+  const filteredEnquiries = useMemo(() => {
+    const q = enqQuery.trim().toLowerCase();
+    return enquiries.filter((e) => {
+      if (enqFilter !== 'ALL' && e.status !== enqFilter) return false;
+      if (!q) return true;
+      return (
+        e.name?.toLowerCase().includes(q) ||
+        e.phone?.toLowerCase().includes(q) ||
+        e.product_name?.toLowerCase().includes(q) ||
+        e.city?.toLowerCase().includes(q)
+      );
+    });
+  }, [enquiries, enqFilter, enqQuery]);
+
   const openCreateProduct = () => {
     setProdModal({
       mode: 'create',
-      data: { ...EMPTY_PRODUCT, category: categories[0]?.db_id || '' },
+      data: {
+        ...EMPTY_PRODUCT,
+        category: categories[0]?.db_id || '',
+        sku: `CCS-${String(products.length + 1).padStart(4, '0')}`,
+      },
       imageFile: null,
+      extraFiles: [],
+      extraImages: [],
     });
   };
 
@@ -209,9 +388,12 @@ export default function AdminPage() {
       id: p.id,
       data: {
         name: p.name || '',
+        sku: p.sku || `CCS-${String(p.id).padStart(4, '0')}`,
         slug: p.slug || '',
+        brand: p.brand || 'Chitra Crop Science',
         category: p.category || '',
         subcategory: p.subcategory || '',
+        status: p.status || (p.is_active ? 'active' : 'inactive'),
         featured: Boolean(p.featured),
         is_active: Boolean(p.is_active),
         image_url: p.image_url || '',
@@ -219,60 +401,127 @@ export default function AdminPage() {
         activeIngredient: p.activeIngredient || '',
         composition: p.composition || '',
         formulation: p.formulation || '',
+        concentration: p.concentration || '',
+        technical_grade: p.technical_grade || '',
+        physical_appearance: p.physical_appearance || '',
+        mode_of_action: p.mode_of_action || '',
         product_type: p.product_type || '',
         dose: p.dose || '',
         applicationMethod: p.applicationMethod || '',
+        application_frequency: p.application_frequency || '',
+        compatibility: p.compatibility || '',
+        precautions: p.precautions || '',
+        storage_instructions: p.storage_instructions || '',
+        shelf_life: p.shelf_life || '',
+        packaging_type: p.packaging_type || '',
+        unit_of_measurement: p.unit_of_measurement || '',
+        stock_quantity: p.stock_quantity ?? '',
+        batch_number: p.batch_number || '',
+        manufacturing_date: p.manufacturing_date || '',
+        expiry_date: p.expiry_date || '',
         overview: p.overview || '',
         description: p.description || '',
+        usage_instructions: p.usage_instructions || '',
+        seo_title: p.seo_title || '',
+        seo_description: p.seo_description || '',
+        focus_keyword: p.focus_keyword || '',
+        secondary_keywords: p.secondary_keywords || '',
+        image_alt: p.image_alt || '',
+        canonical_url: p.canonical_url || '',
+        og_title: p.og_title || '',
+        og_description: p.og_description || '',
         packSizesText: (p.packSizes || []).join(', '),
         targetCropsText: (p.targetCrops || []).join(', '),
         targetPestsText: (p.targetPests || []).join(', '),
+        keyFeaturesText: (p.keyFeatures || []).join('\n'),
+        keyBenefitsText: (p.keyBenefits || []).join('\n'),
+        customSpecs: Array.isArray(p.customSpecs) ? p.customSpecs : [],
       },
       imageFile: null,
+      extraFiles: [],
+      extraImages: p.extra_images || [],
     });
   };
 
-  const saveProduct = async (e) => {
-    e.preventDefault();
+  const saveProduct = async (overrideStatus = null) => {
     setSaving(true);
     try {
       const d = prodModal.data;
+      const finalStatus = overrideStatus || d.status || 'active';
       const fd = new FormData();
       fd.append('name', d.name);
+      fd.append('sku', d.sku);
       if (d.slug) fd.append('slug', d.slug);
+      fd.append('brand', d.brand || 'Chitra Crop Science');
       fd.append('category', d.category);
       fd.append('subcategory', d.subcategory);
+      fd.append('status', finalStatus);
       fd.append('featured', d.featured ? 'true' : 'false');
-      fd.append('is_active', d.is_active ? 'true' : 'false');
+      fd.append('is_active', finalStatus === 'active' ? 'true' : 'false');
       fd.append('image_url', d.image_url);
       fd.append('technicalName', d.technicalName);
       fd.append('activeIngredient', d.activeIngredient);
       fd.append('composition', d.composition);
       fd.append('formulation', d.formulation);
+      fd.append('concentration', d.concentration || '');
+      fd.append('technical_grade', d.technical_grade || '');
+      fd.append('physical_appearance', d.physical_appearance || '');
+      fd.append('mode_of_action', d.mode_of_action || '');
       fd.append('product_type', d.product_type);
       fd.append('dose', d.dose);
       fd.append('applicationMethod', d.applicationMethod);
+      fd.append('application_frequency', d.application_frequency || '');
+      fd.append('compatibility', d.compatibility || '');
+      fd.append('precautions', d.precautions || '');
+      fd.append('storage_instructions', d.storage_instructions || '');
+      fd.append('shelf_life', d.shelf_life || '');
+      fd.append('packaging_type', d.packaging_type || '');
+      fd.append('unit_of_measurement', d.unit_of_measurement || '');
+      if (d.stock_quantity !== '' && d.stock_quantity !== null && d.stock_quantity !== undefined) {
+        fd.append('stock_quantity', String(d.stock_quantity));
+      }
+      fd.append('batch_number', d.batch_number || '');
+      fd.append('manufacturing_date', d.manufacturing_date || '');
+      fd.append('expiry_date', d.expiry_date || '');
       fd.append('overview', d.overview);
       fd.append('description', d.description);
-      const splitList = (txt) =>
-        txt
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
-      fd.append('packSizes', JSON.stringify(splitList(d.packSizesText)));
-      fd.append('targetCrops', JSON.stringify(splitList(d.targetCropsText)));
-      fd.append('targetPests', JSON.stringify(splitList(d.targetPestsText)));
-      if (prodModal.imageFile) {
-        fd.append('image', prodModal.imageFile);
-      }
+      fd.append('usage_instructions', d.usage_instructions || '');
+      fd.append('seo_title', d.seo_title);
+      fd.append('seo_description', d.seo_description);
+      fd.append('focus_keyword', d.focus_keyword || '');
+      fd.append('secondary_keywords', d.secondary_keywords || '');
+      fd.append('image_alt', d.image_alt || '');
+      fd.append('canonical_url', d.canonical_url || '');
+      fd.append('og_title', d.og_title || '');
+      fd.append('og_description', d.og_description || '');
+      const splitComma = (txt) => (txt || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const splitLines = (txt) => (txt || '').split('\n').map((s) => s.trim()).filter(Boolean);
+      fd.append('packSizes', JSON.stringify(splitComma(d.packSizesText)));
+      fd.append('targetCrops', JSON.stringify(splitComma(d.targetCropsText)));
+      fd.append('targetPests', JSON.stringify(splitComma(d.targetPestsText)));
+      fd.append('keyFeatures', JSON.stringify(splitLines(d.keyFeaturesText)));
+      fd.append('keyBenefits', JSON.stringify(splitLines(d.keyBenefitsText)));
+      fd.append(
+        'customSpecs',
+        JSON.stringify((d.customSpecs || []).filter((s) => s.name?.trim() || s.value?.trim()))
+      );
+      if (prodModal.imageFile) fd.append('image', prodModal.imageFile);
 
+      let savedProd;
       if (prodModal.mode === 'create') {
-        await api.createProduct(fd);
-        notify('Product created successfully');
+        savedProd = await api.createProduct(fd);
+        notify(finalStatus === 'draft' ? 'Product saved as draft' : 'Product created successfully');
       } else {
-        await api.updateProduct(prodModal.id, fd);
+        savedProd = await api.updateProduct(prodModal.id, fd);
         notify('Product updated successfully');
       }
+
+      if (prodModal.extraFiles?.length > 0 && savedProd?.id) {
+        const gfd = new FormData();
+        Array.from(prodModal.extraFiles).forEach((f) => gfd.append('images', f));
+        await api.uploadProductImages(savedProd.id, gfd);
+      }
+
       setProdModal(null);
       await loadAllData();
     } catch (err) {
@@ -282,28 +531,54 @@ export default function AdminPage() {
     }
   };
 
+  const handleDuplicateProduct = async (p) => {
+    try {
+      await api.duplicateProduct(p.id);
+      notify(`Duplicated "${p.name}" as a Draft`);
+      await loadAllData();
+    } catch (err) {
+      notify(err.message || 'Could not duplicate product', 'error');
+    }
+  };
+
+  const handleBulkProductAction = async (action, extra = {}) => {
+    if (selectedProdIds.length === 0) return;
+    try {
+      const res = await api.bulkProductAction({ ids: selectedProdIds, action, ...extra });
+      notify(`Updated ${res.updated} product(s)`);
+      setSelectedProdIds([]);
+      await loadAllData();
+    } catch (err) {
+      notify(err.message || 'Bulk action failed', 'error');
+    }
+  };
+
   const deleteProduct = async (p) => {
     if (!window.confirm(`Delete product "${p.name}" permanently?`)) return;
     try {
       await api.deleteProduct(p.id);
       notify(`Deleted ${p.name}`);
-      setProducts((prev) => prev.filter((item) => item.id !== p.id));
+      await loadAllData();
     } catch (err) {
       notify(err.message || 'Delete failed', 'error');
     }
   };
 
-  // --- Category CRUD ---
   const saveCategory = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...catModal.data, order: Number(catModal.data.order) || 0 };
+      const fd = new FormData();
+      Object.entries(catModal.data).forEach(([k, v]) => {
+        if (v !== null && v !== undefined) fd.append(k, String(v));
+      });
+      if (catModal.imageFile) fd.append('image', catModal.imageFile);
+
       if (catModal.mode === 'create') {
-        await api.createCategory(payload);
+        await api.createCategory(fd);
         notify('Category created');
       } else {
-        await api.updateCategory(catModal.id, payload);
+        await api.updateCategory(catModal.id, fd);
         notify('Category updated');
       }
       setCatModal(null);
@@ -316,8 +591,7 @@ export default function AdminPage() {
   };
 
   const deleteCategory = async (c) => {
-    if (!window.confirm(`Delete category "${c.short_name}"? Products in this category must be moved first.`))
-      return;
+    if (!window.confirm(`Delete category "${c.short_name}"? Products must be moved first.`)) return;
     try {
       await api.deleteCategory(c.db_id);
       notify(`Deleted category ${c.short_name}`);
@@ -327,7 +601,6 @@ export default function AdminPage() {
     }
   };
 
-  // --- Video CRUD ---
   const saveVideo = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -360,13 +633,12 @@ export default function AdminPage() {
     try {
       await api.deleteVideo(v.id);
       notify('Video deleted');
-      setVideos((prev) => prev.filter((item) => item.id !== v.id));
+      await loadAllData();
     } catch (err) {
       notify(err.message, 'error');
     }
   };
 
-  // --- Photo CRUD ---
   const savePhoto = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -393,18 +665,91 @@ export default function AdminPage() {
     }
   };
 
+  const handleBulkPhotoUpload = async (e) => {
+    const files = e.target.files;
+    if (!files || !files.length) return;
+    const fd = new FormData();
+    Array.from(files).forEach((f) => fd.append('images', f));
+    fd.append('category', 'Social Creative');
+    try {
+      await api.bulkUploadPhotos(fd);
+      notify(`Uploaded ${files.length} gallery image(s)`);
+      await loadAllData();
+    } catch (err) {
+      notify(err.message || 'Bulk upload failed', 'error');
+    }
+  };
+
   const deletePhoto = async (p) => {
     if (!window.confirm(`Delete photo "${p.title_en}"?`)) return;
     try {
       await api.deletePhoto(p.id);
       notify('Photo deleted');
-      setPhotos((prev) => prev.filter((item) => item.id !== p.id));
+      await loadAllData();
     } catch (err) {
       notify(err.message, 'error');
     }
   };
 
-  // --- Site Settings ---
+  const saveArticle = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      Object.entries(artModal.data).forEach(([k, v]) => {
+        if (v !== null && v !== undefined) fd.append(k, String(v));
+      });
+      if (artModal.coverFile) fd.append('cover_image', artModal.coverFile);
+      if (artModal.mode === 'create') {
+        await api.createArticle(fd);
+        notify('Article published');
+      } else {
+        await api.updateArticle(artModal.id, fd);
+        notify('Article updated');
+      }
+      setArtModal(null);
+      await loadAllData();
+    } catch (err) {
+      notify(err.message || 'Could not save article', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveCrop = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const d = cropModal.data;
+      const splitComma = (txt) => txt.split(',').map((s) => s.trim()).filter(Boolean);
+      const payload = {
+        crop_id: d.crop_id,
+        name: d.name,
+        season: d.season,
+        focus: d.focus,
+        challenges: splitComma(d.challengesText),
+        recommended_slugs: splitComma(d.recommendedText),
+        irrigation: d.irrigation,
+        nutrition: d.nutrition,
+        order: Number(d.order) || 0,
+        is_active: Boolean(d.is_active),
+      };
+      if (cropModal.mode === 'create') {
+        await api.createCrop(payload);
+        notify('Crop profile created');
+      } else {
+        await api.updateCrop(cropModal.id, payload);
+        notify('Crop profile updated');
+      }
+      setCropModal(null);
+      await loadAllData();
+    } catch (err) {
+      notify(err.message || 'Could not save crop profile', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const saveSettings = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -412,6 +757,7 @@ export default function AdminPage() {
       const updated = await api.updateSettings(settings);
       setSettings(updated);
       notify('Website settings saved');
+      refreshSiteData();
     } catch (err) {
       notify(err.message || 'Failed to save settings', 'error');
     } finally {
@@ -421,922 +767,985 @@ export default function AdminPage() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center pt-28">
-        <div className="text-sm font-semibold text-gray-600">Verifying admin session...</div>
+      <div className="ccs-admin-login-wrap">
+        <SEO title="Admin Console" path="/admin" noindex />
+        <div style={{ position: 'relative', zIndex: 2, fontWeight: 700, color: 'var(--deep)' }}>
+          Verifying admin session...
+        </div>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <>
+      <div className="ccs-admin-login-wrap">
         <SEO title="Admin Console" path="/admin" noindex />
-        <div className="min-h-[85vh] flex items-center justify-center px-4 pt-28 pb-16 bg-gradient-to-b from-[#f4f7f2] to-white">
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-gray-200 p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-[#164a24] text-white flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Chitra Admin Console</h1>
-              <p className="text-xs text-gray-500">Django Token-Secured Management Portal</p>
-            </div>
+        <div className="ccs-admin-brand-top">
+          <img src="/images/logo.png" alt="Chitra Crop Science" />
+          <span>Chitra Crop Science</span>
+        </div>
+
+        <div className="ccs-admin-split-card">
+          <div className="ccs-admin-illus" aria-hidden="true">
+            <svg viewBox="0 0 280 230" width="245" fill="none">
+              <circle cx="145" cy="112" r="78" fill="#e8f3df" />
+              <circle cx="72" cy="145" r="42" fill="#fbf5d9" />
+              <path d="M52 75 C78 30, 145 26, 175 56" stroke="#1f6b35" strokeWidth="2" strokeDasharray="5 5" />
+              <rect x="48" y="68" width="166" height="108" rx="14" fill="#ffffff" stroke="#1f3b28" strokeWidth="3" />
+              <path d="M48 152 H214 V162 C214 169 208 176 200 176 H62 C54 176 48 169 48 162 Z" fill="#27ae60" stroke="#1f3b28" strokeWidth="2.5" />
+              <rect x="116" y="176" width="30" height="18" fill="#dce5d4" stroke="#1f3b28" strokeWidth="2.5" />
+              <rect x="96" y="194" width="70" height="8" rx="4" fill="#1f3b28" />
+              <circle cx="131" cy="110" r="24" fill="#e6f4ea" stroke="#1f3b28" strokeWidth="2.2" />
+              <circle cx="131" cy="103" r="8" fill="#7cbf2f" stroke="#1f3b28" strokeWidth="2" />
+              <path d="M117 125 C121 116, 141 116, 145 125" stroke="#1f3b28" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M196 42 L226 54 V78 C226 96 212 108 196 114 C180 108 166 96 166 78 V54 Z" fill="#1f6b35" stroke="#1f3b28" strokeWidth="2.5" />
+              <path d="M186 78 L193 85 L208 69" stroke="#a6d94a" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Django API Server URL
-              </label>
-              <input
-                type="url"
-                value={apiUrlInput}
-                onChange={(e) => setApiUrlInput(e.target.value)}
-                placeholder="http://127.0.0.1:8000"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#1f6b35]"
-                required
-              />
-            </div>
+          <div className="ccs-admin-form-side">
+            <div className="ccs-admin-form-accent" />
+            <h1>Login as an Admin User</h1>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Admin Username
-              </label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
-                autoComplete="username"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#1f6b35]"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                autoComplete="current-password"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#1f6b35]"
-                required
-              />
-            </div>
-
-            {authError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-                {authError}
+            <form onSubmit={handleLogin}>
+              <div className="ccs-admin-pill-input">
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Admin Username"
+                  autoComplete="username"
+                  required
+                />
+                <User size={18} className="ccs-admin-pill-icon" />
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loggingIn}
-              className="w-full py-3 rounded-xl bg-[#164a24] hover:bg-[#1f6b35] text-white font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
-            >
-              <Lock className="w-4 h-4" />
-              {loggingIn ? 'Authenticating...' : 'Sign In to Admin Panel'}
-            </button>
-          </form>
+              <div className="ccs-admin-pill-input">
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••"
+                  autoComplete="current-password"
+                  required
+                />
+                <Lock size={18} className="ccs-admin-pill-icon" />
+              </div>
 
-          <div className="mt-6 pt-5 border-t border-gray-100 text-xs text-gray-500 flex items-center justify-between">
-            <span>Rate-limited &amp; IsAdminUser protected</span>
-            <a
-              href={`${apiUrlInput.replace(/\/+$/, '')}/admin/`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#164a24] font-semibold inline-flex items-center gap-1 hover:underline"
-            >
-              Django Admin <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+              {showServerField && (
+                <div className="ccs-admin-pill-input">
+                  <input
+                    type="url"
+                    value={apiUrlInput}
+                    onChange={(e) => setApiUrlInput(e.target.value)}
+                    placeholder="http://127.0.0.1:8000"
+                    required
+                  />
+                </div>
+              )}
+
+              {authError && <div className="ccs-admin-err">{authError}</div>}
+
+              <button type="submit" disabled={loggingIn} className="ccs-admin-login-btn">
+                {loggingIn ? 'Signing In...' : 'LOGIN'}
+              </button>
+            </form>
+
+            <div className="ccs-admin-login-links">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowServerField((v) => !v)}
+                  className="ccs-admin-link-btn"
+                >
+                  {showServerField ? 'Hide API Server URL' : `API Server: ${apiUrlInput}`}
+                </button>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
+                <a href={`${apiUrlInput.replace(/\/+$/, '')}/admin/`} target="_blank" rel="noreferrer">
+                  Django Admin ↗
+                </a>
+                <Link to="/terms">Terms of use</Link>
+                <Link to="/privacy-policy">Privacy policy</Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      </>
     );
   }
 
-  const tabs = [
-    { id: 'products', label: `Products (${products.length})`, icon: Package },
-    { id: 'categories', label: `Categories (${categories.length})`, icon: FolderPlus },
-    { id: 'videos', label: `Videos & Reels (${videos.length})`, icon: Video },
-    { id: 'photos', label: `Gallery (${photos.length})`, icon: ImageIcon },
-    { id: 'settings', label: 'Site Settings', icon: Settings },
-    { id: 'enquiries', label: `Enquiries (${enquiries.length})`, icon: Mail },
+  if (user.must_change_password) {
+    const handleForcePasswordChange = async (e) => {
+      e.preventDefault();
+      setPwdError('');
+      if (pwdForm.next.length < 10) {
+        setPwdError('New password must be at least 10 characters.');
+        return;
+      }
+      if (pwdForm.next !== pwdForm.confirm) {
+        setPwdError('New passwords do not match.');
+        return;
+      }
+      setChangingPwd(true);
+      try {
+        await api.changePassword(pwdForm.current, pwdForm.next);
+        setUser({ ...user, must_change_password: false });
+        setPwdForm({ current: '', next: '', confirm: '' });
+        await loadAllData();
+        notify('Password changed securely!');
+      } catch (err) {
+        setPwdError(err.message || 'Could not change password.');
+      } finally {
+        setChangingPwd(false);
+      }
+    };
+
+    return (
+      <div className="ccs-admin-login-wrap">
+        <SEO title="Change Initial Admin Password" path="/admin" noindex />
+        <div className="ccs-admin-split-card" style={{ maxWidth: 460, gridTemplateColumns: '1fr' }}>
+          <div className="ccs-admin-form-side">
+            <div className="ccs-admin-form-accent" />
+            <h1>First-Time Login: Change Password</h1>
+            <p style={{ fontSize: '0.86rem', color: 'var(--muted)', margin: '-10px 0 18px' }}>
+              For security, <strong>{user.username}</strong> must set a new password (min 10 characters).
+            </p>
+            <form onSubmit={handleForcePasswordChange}>
+              <div className="ccs-admin-pill-input">
+                <input
+                  type="password"
+                  required
+                  placeholder="Current temporary password"
+                  value={pwdForm.current}
+                  onChange={(e) => setPwdForm({ ...pwdForm, current: e.target.value })}
+                />
+              </div>
+              <div className="ccs-admin-pill-input">
+                <input
+                  type="password"
+                  required
+                  placeholder="New strong password (min 10 chars)"
+                  value={pwdForm.next}
+                  onChange={(e) => setPwdForm({ ...pwdForm, next: e.target.value })}
+                />
+              </div>
+              <div className="ccs-admin-pill-input">
+                <input
+                  type="password"
+                  required
+                  placeholder="Confirm new password"
+                  value={pwdForm.confirm}
+                  onChange={(e) => setPwdForm({ ...pwdForm, confirm: e.target.value })}
+                />
+              </div>
+              {pwdError && <div className="ccs-admin-err">{pwdError}</div>}
+              <button type="submit" disabled={changingPwd} className="ccs-admin-login-btn">
+                {changingPwd ? 'Updating Password...' : 'Update Password & Continue'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const sidebarGroups = [
+    {
+      title: 'Overview',
+      items: [{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }],
+    },
+    {
+      title: 'Catalogue',
+      items: [
+        { id: 'products', label: 'Products', count: products.length, icon: Package },
+        { id: 'categories', label: 'Categories', count: categories.length, icon: FolderPlus },
+      ],
+    },
+    {
+      title: 'Content & Media',
+      items: [
+        { id: 'articles', label: 'Blog / Articles', count: articles.length, icon: BookOpen },
+        { id: 'videos', label: 'Videos & Reels', count: videos.length, icon: Video },
+        { id: 'photos', label: 'Gallery', count: photos.length, icon: ImageIcon },
+      ],
+    },
   ];
 
+  const activeNavMeta =
+    sidebarGroups.flatMap((g) => g.items).find((it) => it.id === activeTab) ||
+    sidebarGroups[0].items[0];
+
+  const handleGlobalSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = globalSearch.trim();
+    if (!q) return;
+    setProdQuery(q);
+    setProdPage(1);
+    setActiveTab('products');
+  };
+
   return (
-    <div className="min-h-screen bg-[#f5f7f3] pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+    <div className="ccs-adm-shell">
       <SEO title="Admin Console" path="/admin" noindex />
-      <div className="max-w-7xl mx-auto">
-        {/* Top Bar */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.5)',
+            zIndex: 110,
+          }}
+        />
+      )}
+
+      {/* Dark Navy Left Sidebar */}
+      <aside
+        className={`ccs-adm-sidebar ${sidebarOpen ? 'is-open' : ''}`}
+        aria-label="Admin Navigation"
+      >
+        <div className="ccs-adm-brand">
+          <img src="/images/logo.png" alt="Chitra Crop Science" />
           <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-green-100 text-[#164a24] text-xs font-bold">
-                <ShieldCheck className="w-3.5 h-3.5" /> Secure Admin
-              </span>
-              <span className="text-xs text-gray-500">Signed in as {user.username}</span>
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900 mt-1">
-              Chitra Crop Science — CMS &amp; Catalogue Manager
-            </h1>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <a
-              href={`${getApiBase()}/admin/`}
-              target="_blank"
-              rel="noreferrer"
-              className="px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 inline-flex items-center gap-1.5"
-            >
-              Django Built-in Admin <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <button
-              onClick={loadAllData}
-              disabled={loadingData}
-              className="px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 inline-flex items-center gap-1.5"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-            <button
-              onClick={handleLogout}
-              className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              <LogOut className="w-3.5 h-3.5" /> Logout
-            </button>
+            <div className="ccs-adm-brand-title">Chitra Admin</div>
+            <div className="ccs-adm-brand-sub">Crop Science CMS</div>
           </div>
         </div>
 
-        {/* Toast */}
-        {toast && (
-          <div
-            className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 ${
-              toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-[#164a24] text-white'
-            }`}
+        <nav style={{ flex: 1, paddingBottom: 18 }}>
+          {sidebarGroups.map((grp) => (
+            <div key={grp.title}>
+              <div className="ccs-adm-nav-label">{grp.title}</div>
+              {grp.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setSidebarOpen(false);
+                    }}
+                    className={`ccs-adm-nav-btn ${activeTab === item.id ? 'is-active' : ''}`}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      <Icon size={17} />
+                      <span>{item.label}</span>
+                    </span>
+                    {typeof item.count === 'number' && (
+                      <span className="ccs-adm-nav-pill">{item.count}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div
+          style={{
+            padding: '12px 16px',
+            borderTop: '1px solid rgba(255,255,255,0.08)',
+            display: 'grid',
+            gap: 8,
+          }}
+        >
+          <Link
+            to="/"
+            className="ccs-adm-nav-btn"
+            style={{ margin: 0, width: '100%', textDecoration: 'none' }}
           >
-            <CheckCircle2 className="w-4 h-4" />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <ExternalLink size={16} />
+              <span>View Live Site</span>
+            </span>
+          </Link>
+        </div>
+      </aside>
+
+      {/* Main Workspace */}
+      <div className="ccs-adm-workspace">
+        {/* Clean White Sticky Topbar */}
+        <header className="ccs-adm-header">
+          <div className="ccs-adm-header-left">
+            <button
+              type="button"
+              className="ccs-adm-burger"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label="Toggle sidebar menu"
+            >
+              <Menu size={18} />
+            </button>
+            <div>
+              <h1 className="ccs-adm-page-title">{activeNavMeta.label}</h1>
+              <div className="ccs-adm-breadcrumb">
+                Chitra Admin / <span>{activeNavMeta.label}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="ccs-adm-header-right">
+            <form onSubmit={handleGlobalSearchSubmit} className="ccs-adm-search-box">
+              <Search size={15} color="#64748b" />
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="Search products..."
+                aria-label="Search products"
+              />
+            </form>
+
+            <button
+              type="button"
+              onClick={loadAllData}
+              disabled={loadingData}
+              className="ccs-admin-btn"
+              title="Refresh database"
+            >
+              <RefreshCw size={14} className={loadingData ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </button>
+
+            <div className="ccs-adm-profile-wrap">
+              <button
+                type="button"
+                className="ccs-adm-profile-btn"
+                onClick={() => setProfileOpen((v) => !v)}
+              >
+                <span className="ccs-adm-avatar">
+                  {(user.username || 'A').slice(0, 1).toUpperCase()}
+                </span>
+                <span style={{ textAlign: 'left', lineHeight: 1.2 }}>
+                  <span style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#0f172a' }}>
+                    {user.username}
+                  </span>
+                </span>
+                <ChevronDown size={14} color="#64748b" />
+              </button>
+
+              {profileOpen && (
+                <div className="ccs-adm-dropdown">
+                  <a
+                    href={`${getApiBase()}/admin/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <ExternalLink size={14} /> Django Backend Admin
+                  </a>
+                  <button
+                    type="button"
+                    className="is-danger"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      handleLogout();
+                    }}
+                  >
+                    <LogOut size={14} /> Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {toast && (
+          <div className={`ccs-admin-toast ${toast.type === 'error' ? 'is-error' : ''}`}>
+            <CheckCircle2 size={16} />
             {toast.msg}
           </div>
         )}
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 mb-6">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition ${
-                  active
-                    ? 'bg-[#164a24] text-white shadow-sm'
-                    : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <main className="ccs-adm-content">
+            {activeTab === 'dashboard' && (
+              <AdminOverview
+                stats={stats}
+                onNavigate={setActiveTab}
+                onQuickAddProduct={() => {
+                  setActiveTab('products');
+                  openCreateProduct();
+                }}
+                onQuickAddCategory={() => {
+                  setActiveTab('categories');
+                  setCatModal({ mode: 'create', data: { ...EMPTY_CATEGORY }, imageFile: null });
+                }}
+                onQuickAddArticle={() => {
+                  setActiveTab('articles');
+                  setArtModal({ mode: 'create', data: { ...EMPTY_ARTICLE }, coverFile: null });
+                }}
+                onQuickAddVideo={() => {
+                  setActiveTab('videos');
+                  setVidModal({ mode: 'create', data: { ...EMPTY_VIDEO }, videoFile: null, posterFile: null });
+                }}
+              />
+            )}
 
-        {/* PRODUCTS TAB */}
-        {activeTab === 'products' && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <div className="flex flex-wrap items-center gap-3 flex-1">
-                <div className="relative min-w-[220px] flex-1 max-w-sm">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={prodQuery}
-                    onChange={(e) => setProdQuery(e.target.value)}
-                    placeholder="Search products or technical name..."
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-gray-300"
-                  />
-                </div>
-                <select
-                  value={prodCatFilter}
-                  onChange={(e) => setProdCatFilter(e.target.value)}
-                  className="px-3 py-2 text-sm rounded-xl border border-gray-300 bg-white"
-                >
-                  <option value="ALL">All Categories</option>
-                  {categories.map((c) => (
-                    <option key={c.db_id} value={c.db_id}>
-                      {c.short_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button
-                onClick={openCreateProduct}
-                className="px-4 py-2.5 rounded-xl bg-[#164a24] hover:bg-[#1f6b35] text-white text-sm font-semibold inline-flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Add Product
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-gray-200 text-xs uppercase text-gray-500">
-                    <th className="py-3 px-2">Image</th>
-                    <th className="py-3 px-2">Product</th>
-                    <th className="py-3 px-2">Category</th>
-                    <th className="py-3 px-2">Dose</th>
-                    <th className="py-3 px-2">Status</th>
-                    <th className="py-3 px-2 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filteredProducts.map((p) => (
-                    <tr key={p.id} className="hover:bg-gray-50/70">
-                      <td className="py-2.5 px-2">
-                        {p.resolved_image ? (
-                          <img
-                            src={p.resolved_image}
-                            alt={p.name}
-                            className="w-11 h-11 object-contain rounded-lg bg-gray-100 p-1"
-                          />
-                        ) : (
-                          <div className="w-11 h-11 rounded-lg bg-gray-100 flex items-center justify-center text-xs text-gray-400">
-                            N/A
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-2">
-                        <div className="font-semibold text-gray-900">{p.name}</div>
-                        <div className="text-xs text-gray-500 line-clamp-1">
-                          {p.technicalName || p.slug}
-                        </div>
-                      </td>
-                      <td className="py-2.5 px-2 text-xs font-medium text-gray-700">
-                        {p.category_code}
-                      </td>
-                      <td className="py-2.5 px-2 text-xs text-gray-600">{p.dose || '—'}</td>
-                      <td className="py-2.5 px-2">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                            p.is_active
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-gray-200 text-gray-600'
-                          }`}
-                        >
-                          {p.is_active ? 'Active' : 'Hidden'}
-                        </span>
-                        {p.featured && (
-                          <span className="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                            Featured
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-2 text-right whitespace-nowrap">
-                        <button
-                          onClick={() => openEditProduct(p)}
-                          className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-1"
-                          title="Edit product"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => deleteProduct(p)}
-                          className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                          title="Delete product"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* CATEGORIES TAB */}
-        {activeTab === 'categories' && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="text-lg font-bold text-gray-900">Product Categories</h2>
-              <button
-                onClick={() => setCatModal({ mode: 'create', data: { ...EMPTY_CATEGORY } })}
-                className="px-4 py-2 rounded-xl bg-[#164a24] text-white text-sm font-semibold inline-flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Add Category
-              </button>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {categories.map((c) => (
-                <div
-                  key={c.db_id}
-                  className="rounded-xl border border-gray-200 p-4 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                        {c.code}
-                      </span>
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100">
-                        {c.product_count} products
-                      </span>
+            {activeTab === 'products' && (
+              <div className="ccs-admin-panel">
+                <div className="ccs-admin-toolbar">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, flex: 1 }}>
+                    <div style={{ position: 'relative', minWidth: 210, flex: 1, maxWidth: 290 }}>
+                      <Search size={16} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#7a8a7e' }} />
+                      <input
+                        type="text"
+                        value={prodQuery}
+                        onChange={(e) => {
+                          setProdQuery(e.target.value);
+                          setProdPage(1);
+                        }}
+                        placeholder="Search by name, SKU, or technical..."
+                        className="ccs-admin-input"
+                        style={{ paddingLeft: 34 }}
+                      />
                     </div>
-                    <h3 className="font-bold text-gray-900 mt-1">{c.short_name}</h3>
-                    <p className="text-xs text-gray-600 mt-1 line-clamp-2">{c.description}</p>
+                    <select
+                      value={prodCatFilter}
+                      onChange={(e) => {
+                        setProdCatFilter(e.target.value);
+                        setProdPage(1);
+                      }}
+                      className="ccs-admin-select"
+                      style={{ width: 'auto', minWidth: 150 }}
+                    >
+                      <option value="ALL">All Categories ({products.length})</option>
+                      {categories.map((c) => (
+                        <option key={c.db_id} value={c.db_id}>
+                          {c.short_name}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={prodBrandFilter}
+                      onChange={(e) => {
+                        setProdBrandFilter(e.target.value);
+                        setProdPage(1);
+                      }}
+                      className="ccs-admin-select"
+                      style={{ width: 'auto', minWidth: 130 }}
+                    >
+                      <option value="ALL">All Brands</option>
+                      {productBrands.map((b) => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={prodStatusFilter}
+                      onChange={(e) => {
+                        setProdStatusFilter(e.target.value);
+                        setProdPage(1);
+                      }}
+                      className="ccs-admin-select"
+                      style={{ width: 'auto', minWidth: 120 }}
+                    >
+                      <option value="ALL">All Status</option>
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                    <select
+                      value={prodSort}
+                      onChange={(e) => setProdSort(e.target.value)}
+                      className="ccs-admin-select"
+                      style={{ width: 'auto', minWidth: 140 }}
+                    >
+                      <option value="featured">Featured First</option>
+                      <option value="updated">Recently Updated</option>
+                      <option value="name">Name (A-Z)</option>
+                    </select>
                   </div>
-                  <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-gray-100">
-                    <button
-                      onClick={() =>
-                        setCatModal({
-                          mode: 'edit',
-                          id: c.db_id,
-                          data: {
-                            code: c.code,
-                            slug: c.slug,
-                            name: c.name,
-                            short_name: c.short_name,
-                            description: c.description || '',
-                            accent: c.accent || '#1f6b35',
-                            order: c.order || 0,
-                            is_active: Boolean(c.is_active),
-                          },
-                        })
-                      }
-                      className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold hover:bg-gray-50"
-                    >
-                      Edit
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => setImportExportOpen(true)} className="ccs-admin-btn">
+                      <FileSpreadsheet size={16} /> Import / Export
                     </button>
-                    <button
-                      onClick={() => deleteCategory(c)}
-                      className="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50"
-                    >
-                      Delete
+                    <button onClick={openCreateProduct} className="ccs-admin-btn ccs-admin-btn-primary">
+                      <Plus size={16} /> Add Product
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
 
-        {/* VIDEOS TAB */}
-        {activeTab === 'videos' && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="text-lg font-bold text-gray-900">Videos, Field Reports &amp; Reels</h2>
-              <button
-                onClick={() =>
-                  setVidModal({
-                    mode: 'create',
-                    data: { ...EMPTY_VIDEO },
-                    videoFile: null,
-                    posterFile: null,
-                  })
-                }
-                className="px-4 py-2 rounded-xl bg-[#164a24] text-white text-sm font-semibold inline-flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Upload Video / Reel
-              </button>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {videos.map((v) => (
-                <div key={v.id} className="rounded-xl border border-gray-200 overflow-hidden flex flex-col">
-                  <div className="aspect-video bg-gray-900 relative">
-                    {v.resolved_poster ? (
-                      <img
-                        src={v.resolved_poster}
-                        alt={v.title_en}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
-                        No Poster
-                      </div>
-                    )}
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-semibold">
-                      {v.media_type}
-                    </span>
-                  </div>
-                  <div className="p-4 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-bold text-sm text-gray-900 line-clamp-2">{v.title_en}</h3>
-                      {v.location_en && (
-                        <p className="text-xs text-gray-500 mt-1">{v.location_en}</p>
-                      )}
-                    </div>
-                    <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-gray-100">
-                      <button
-                        onClick={() =>
-                          setVidModal({
-                            mode: 'edit',
-                            id: v.id,
-                            data: {
-                              media_type: v.media_type,
-                              title_en: v.title_en || '',
-                              title_hi: v.title_hi || '',
-                              tag_en: v.tag_en || '',
-                              tag_hi: v.tag_hi || '',
-                              location_en: v.location_en || '',
-                              location_hi: v.location_hi || '',
-                              product_tag: v.product_tag || '',
-                              summary_en: v.summary_en || '',
-                              summary_hi: v.summary_hi || '',
-                              video_url: v.video_url || '',
-                              poster_url: v.poster_url || '',
-                              order: v.order || 0,
-                              is_active: Boolean(v.is_active),
-                            },
-                            videoFile: null,
-                            posterFile: null,
-                          })
-                        }
-                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => deleteVideo(v)}
-                        className="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* GALLERY PHOTOS TAB */}
-        {activeTab === 'photos' && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="text-lg font-bold text-gray-900">Gallery Photos &amp; Creatives</h2>
-              <button
-                onClick={() =>
-                  setPhotoModal({ mode: 'create', data: { ...EMPTY_PHOTO }, imageFile: null })
-                }
-                className="px-4 py-2 rounded-xl bg-[#164a24] text-white text-sm font-semibold inline-flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Upload Photo
-              </button>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {photos.map((p) => (
-                <div key={p.id} className="rounded-xl border border-gray-200 overflow-hidden flex flex-col">
-                  <div className="aspect-square bg-gray-100">
-                    {p.resolved_image && (
-                      <img
-                        src={p.resolved_image}
-                        alt={p.title_en}
-                        className="w-full h-full object-cover"
-                      />
-                    )}
-                  </div>
-                  <div className="p-3 flex-1 flex flex-col justify-between">
-                    <div>
-                      <span className="text-[11px] font-semibold text-[#164a24]">{p.category}</span>
-                      <div className="font-semibold text-xs text-gray-900 mt-0.5 line-clamp-2">
-                        {p.title_en}
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-1.5 mt-3">
-                      <button
-                        onClick={() =>
-                          setPhotoModal({
-                            mode: 'edit',
-                            id: p.id,
-                            data: {
-                              title_en: p.title_en || '',
-                              title_hi: p.title_hi || '',
-                              category: p.category || 'Social Creative',
-                              image_url: p.image_url || '',
-                              order: p.order || 0,
-                              is_active: Boolean(p.is_active),
-                            },
-                            imageFile: null,
-                          })
-                        }
-                        className="px-2.5 py-1 rounded border border-gray-200 text-xs"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => deletePhoto(p)}
-                        className="px-2.5 py-1 rounded border border-red-200 text-red-600 text-xs"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* SITE SETTINGS TAB */}
-        {activeTab === 'settings' && settings && (
-          <form
-            onSubmit={saveSettings}
-            className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5"
-          >
-            <h2 className="text-lg font-bold text-gray-900">Global Website Settings</h2>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {[
-                ['company_name', 'Company Name'],
-                ['tagline', 'Tagline'],
-                ['phone_formatted', 'Display Phone'],
-                ['whatsapp_number', 'WhatsApp Number (digits only)'],
-                ['email', 'Primary Email'],
-                ['secondary_email', 'Secondary Email'],
-                ['flipbook_url', 'Heyzine Flipbook URL'],
-                ['google_review_url', 'Google Review URL'],
-                ['instagram_url', 'Instagram URL'],
-                ['facebook_url', 'Facebook URL'],
-                ['linkedin_url', 'LinkedIn URL'],
-                ['indiamart_url', 'IndiaMART URL'],
-                ['gstin', 'GSTIN'],
-                ['udyam_no', 'Udyam MSME No.'],
-                ['iso_label', 'ISO Certification Label'],
-              ].map(([field, label]) => (
-                <div key={field}>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">{label}</label>
-                  <input
-                    type="text"
-                    value={settings[field] || ''}
-                    onChange={(e) => setSettings({ ...settings, [field]: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="grid sm:grid-cols-3 gap-4">
-              {[
-                ['mission', 'Mission'],
-                ['vision', 'Vision'],
-                ['values', 'Core Values'],
-              ].map(([field, label]) => (
-                <div key={field}>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">{label}</label>
-                  <textarea
-                    rows={4}
-                    value={settings[field] || ''}
-                    onChange={(e) => setSettings({ ...settings, [field]: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                  />
-                </div>
-              ))}
-            </div>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-6 py-2.5 rounded-xl bg-[#164a24] text-white text-sm font-semibold"
-            >
-              {saving ? 'Saving...' : 'Save Website Settings'}
-            </button>
-          </form>
-        )}
-
-        {/* ENQUIRIES TAB */}
-        {activeTab === 'enquiries' && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Customer &amp; Dealer Enquiries</h2>
-            {enquiries.length === 0 ? (
-              <p className="text-sm text-gray-500">No enquiries recorded in Django yet.</p>
-            ) : (
-              <div className="space-y-3">
-                {enquiries.map((enq) => (
+                {selectedProdIds.length > 0 && (
                   <div
-                    key={enq.id}
-                    className="rounded-xl border border-gray-200 p-4 flex flex-wrap items-start justify-between gap-4"
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '10px 14px',
+                      marginBottom: 14,
+                      borderRadius: 10,
+                      background: '#f0fdf4',
+                      border: '1px solid #bbf7d0',
+                    }}
                   >
-                    <div>
-                      <div className="font-bold text-gray-900 flex flex-wrap items-center gap-2">
-                        <span>{enq.name}</span>
-                        <span className="text-[#164a24]">• {enq.phone}</span>
-                        {enq.source && (
-                          <span className="px-2 py-0.5 rounded-full bg-green-100 text-[#164a24] text-[11px] font-semibold uppercase">
-                            {enq.source}
-                          </span>
-                        )}
-                        {enq.language && (
-                          <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold uppercase">
-                            {enq.language}
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-xs text-gray-500 mt-0.5">
-                        {enq.enquiry_type} {enq.product_name ? `• ${enq.product_name}` : ''}{' '}
-                        {enq.crop ? `• Crop: ${enq.crop}` : ''}{' '}
-                        {enq.city ? `• ${enq.city}` : ''}{' '}
-                        {enq.created_at ? `• ${new Date(enq.created_at).toLocaleDateString()}` : ''}
-                      </div>
-                      <p className="text-sm text-gray-700 mt-2">{enq.message}</p>
-                      <div className="mt-2">
-                        <input
-                          type="text"
-                          defaultValue={enq.internal_notes || ''}
-                          placeholder="Add internal follow-up note (blur to save)..."
-                          onBlur={async (e) => {
-                            const val = e.target.value;
-                            if (val !== (enq.internal_notes || '')) {
-                              const updated = await api.updateEnquiry(enq.id, { internal_notes: val });
-                              setEnquiries((prev) =>
-                                prev.map((x) => (x.id === enq.id ? updated : x))
-                              );
-                              notify('Internal note saved');
-                            }
-                          }}
-                          className="w-full sm:w-96 px-2.5 py-1 text-xs rounded-lg border border-gray-200 text-gray-700"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={enq.status}
-                        onChange={async (e) => {
-                          const updated = await api.updateEnquiryStatus(enq.id, e.target.value);
-                          setEnquiries((prev) =>
-                            prev.map((x) => (x.id === enq.id ? updated : x))
-                          );
-                          notify('Enquiry status updated');
-                        }}
-                        className="px-2.5 py-1.5 text-xs rounded-lg border border-gray-300"
-                      >
-                        <option value="new">New</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="closed">Closed</option>
-                      </select>
-                      <button
-                        onClick={async () => {
-                          await api.deleteEnquiry(enq.id);
-                          setEnquiries((prev) => prev.filter((x) => x.id !== enq.id));
-                        }}
-                        className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <strong style={{ fontSize: '0.82rem', color: '#166534' }}>
+                      {selectedProdIds.length} selected:
+                    </strong>
+                    <button type="button" onClick={() => handleBulkProductAction('activate')} className="ccs-admin-btn">
+                      Activate
+                    </button>
+                    <button type="button" onClick={() => handleBulkProductAction('deactivate')} className="ccs-admin-btn">
+                      Deactivate
+                    </button>
+                    <select
+                      value={bulkCatTarget}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setBulkCatTarget(val);
+                        if (val) handleBulkProductAction('set_category', { category_id: val });
+                      }}
+                      className="ccs-admin-select"
+                      style={{ width: 'auto', fontSize: '0.78rem' }}
+                    >
+                      <option value="">Assign Category...</option>
+                      {categories.map((c) => (
+                        <option key={c.db_id} value={c.db_id}>{c.short_name}</option>
+                      ))}
+                    </select>
+                    <button type="button" onClick={() => setImportExportOpen(true)} className="ccs-admin-btn">
+                      Export Selected
+                    </button>
+                    <button type="button" onClick={() => setSelectedProdIds([])} className="ccs-admin-btn">
+                      Clear
+                    </button>
                   </div>
-                ))}
+                )}
+
+                <div className="ccs-admin-table-wrap">
+                  <table className="ccs-admin-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: 32 }}>
+                          <input
+                            type="checkbox"
+                            checked={pagedProducts.length > 0 && pagedProducts.every((p) => selectedProdIds.includes(p.id))}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedProdIds(Array.from(new Set([...selectedProdIds, ...pagedProducts.map((p) => p.id)])));
+                              } else {
+                                const pageIds = new Set(pagedProducts.map((p) => p.id));
+                                setSelectedProdIds(selectedProdIds.filter((id) => !pageIds.has(id)));
+                              }
+                            }}
+                          />
+                        </th>
+                        <th>Image</th>
+                        <th>Product &amp; SKU</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Dose</th>
+                        <th style={{ textAlign: 'right' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedProducts.map((p) => {
+                        const st = p.status || (p.is_active ? 'active' : 'inactive');
+                        return (
+                          <tr key={p.id}>
+                            <td>
+                              <input
+                                type="checkbox"
+                                checked={selectedProdIds.includes(p.id)}
+                                onChange={(e) => {
+                                  if (e.target.checked) setSelectedProdIds([...selectedProdIds, p.id]);
+                                  else setSelectedProdIds(selectedProdIds.filter((id) => id !== p.id));
+                                }}
+                              />
+                            </td>
+                            <td>
+                              {p.resolved_image ? (
+                                <img
+                                  src={p.resolved_image}
+                                  alt={p.image_alt || p.name}
+                                  style={{ width: 42, height: 42, objectFit: 'contain', borderRadius: 8, background: '#f4f7ee', padding: 3 }}
+                                />
+                              ) : (
+                                <div style={{ width: 42, height: 42, borderRadius: 8, background: '#f0f4ec', display: 'grid', placeItems: 'center', fontSize: 11, color: '#7a8a7e' }}>
+                                  N/A
+                                </div>
+                              )}
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 700 }}>{p.name}</div>
+                              <div style={{ fontSize: '0.74rem', color: 'var(--muted)' }}>
+                                <code>{p.sku || `CCS-${String(p.id).padStart(4, '0')}`}</code> • {p.technicalName || p.slug}
+                              </div>
+                            </td>
+                            <td style={{ fontSize: '0.78rem', fontWeight: 600 }}>{p.category_code}</td>
+                            <td>
+                              <span
+                                className="ccs-admin-badge"
+                                style={{
+                                  background: st === 'active' ? '#dcfce7' : st === 'draft' ? '#fef3c7' : '#f1f5f9',
+                                  color: st === 'active' ? '#15803d' : st === 'draft' ? '#b45309' : '#475569',
+                                }}
+                              >
+                                {st}
+                              </span>
+                            </td>
+                            <td style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>{p.dose || '—'}</td>
+                            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                              <button onClick={() => openEditProduct(p)} className="ccs-admin-btn" style={{ padding: '6px 9px', marginRight: 5 }} title="Edit">
+                                <Pencil size={14} />
+                              </button>
+                              <button onClick={() => handleDuplicateProduct(p)} className="ccs-admin-btn" style={{ padding: '6px 9px', marginRight: 5 }} title="Duplicate as Draft">
+                                <Copy size={14} />
+                              </button>
+                              <button onClick={() => deleteProduct(p)} className="ccs-admin-btn ccs-admin-btn-danger" style={{ padding: '6px 9px' }} title="Delete">
+                                <Trash2 size={14} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="ccs-admin-pagination">
+                  <span>
+                    Showing {pagedProducts.length} of {filteredProducts.length} products (Page {prodPage} / {totalProdPages})
+                  </span>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      disabled={prodPage <= 1}
+                      onClick={() => setProdPage((p) => p - 1)}
+                      className="ccs-admin-btn"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      disabled={prodPage >= totalProdPages}
+                      onClick={() => setProdPage((p) => p + 1)}
+                      className="ccs-admin-btn"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
-          </div>
-        )}
+
+            {activeTab === 'categories' && (
+              <div className="ccs-admin-panel">
+                <div className="ccs-admin-toolbar">
+                  <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Product Categories</h2>
+                  <button
+                    onClick={() => setCatModal({ mode: 'create', data: { ...EMPTY_CATEGORY }, imageFile: null })}
+                    className="ccs-admin-btn ccs-admin-btn-primary"
+                  >
+                    <Plus size={16} /> Add Category
+                  </button>
+                </div>
+                <div className="ccs-admin-grid-3">
+                  {categories.map((c) => (
+                    <div key={c.db_id} className="ccs-admin-subcard">
+                      <div>
+                        {c.resolved_image && (
+                          <img src={c.resolved_image} alt={c.short_name} style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 10, marginBottom: 10 }} />
+                        )}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--muted)', fontWeight: 700 }}>
+                          <span>{c.code} (Order: {c.order})</span>
+                          <span>{c.product_count} products</span>
+                        </div>
+                        <h3 style={{ margin: '6px 0 4px', fontSize: '1.05rem' }}>{c.short_name}</h3>
+                        <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--muted)' }}>{c.description}</p>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
+                        <button
+                          onClick={() =>
+                            setCatModal({
+                              mode: 'edit',
+                              id: c.db_id,
+                              data: {
+                                code: c.code,
+                                slug: c.slug,
+                                name: c.name,
+                                short_name: c.short_name,
+                                description: c.description || '',
+                                accent: c.accent || '#1f6b35',
+                                order: c.order || 0,
+                                is_active: Boolean(c.is_active),
+                              },
+                              imageFile: null,
+                            })
+                          }
+                          className="ccs-admin-btn"
+                        >
+                          Edit
+                        </button>
+                        <button onClick={() => deleteCategory(c)} className="ccs-admin-btn ccs-admin-btn-danger">
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'photos' && (
+              <div className="ccs-admin-panel">
+                <div className="ccs-admin-toolbar">
+                  <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Gallery &amp; Media Library</h2>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    <label className="ccs-admin-btn" style={{ cursor: 'pointer' }}>
+                      <Plus size={15} /> Bulk Upload Images
+                      <input type="file" multiple accept="image/*" onChange={handleBulkPhotoUpload} style={{ display: 'none' }} />
+                    </label>
+                    <button
+                      onClick={() => setPhotoModal({ mode: 'create', data: { ...EMPTY_PHOTO }, imageFile: null })}
+                      className="ccs-admin-btn ccs-admin-btn-primary"
+                    >
+                      <Plus size={16} /> Add Single Photo
+                    </button>
+                  </div>
+                </div>
+                <div className="ccs-admin-grid-4">
+                  {photos.map((p) => (
+                    <div key={p.id} className="ccs-admin-subcard" style={{ padding: 0, overflow: 'hidden' }}>
+                      <div style={{ aspectRatio: '1 / 1', background: '#f4f7ee' }}>
+                        {p.resolved_image && (
+                          <img src={p.resolved_image} alt={p.title_en} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        )}
+                      </div>
+                      <div style={{ padding: 12 }}>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#164a24' }}>
+                          {p.category} • #{p.order}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 700, marginTop: 4 }}>{p.title_en}</div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 10 }}>
+                          <button
+                            onClick={() =>
+                              setPhotoModal({
+                                mode: 'edit',
+                                id: p.id,
+                                data: {
+                                  title_en: p.title_en || '',
+                                  title_hi: p.title_hi || '',
+                                  description: p.description || '',
+                                  category: p.category || 'Social Creative',
+                                  image_url: p.image_url || '',
+                                  order: p.order || 0,
+                                  is_active: Boolean(p.is_active),
+                                },
+                                imageFile: null,
+                              })
+                            }
+                            className="ccs-admin-btn"
+                          >
+                            Edit
+                          </button>
+                          <button onClick={() => deletePhoto(p)} className="ccs-admin-btn ccs-admin-btn-danger">
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'videos' && (
+              <div className="ccs-admin-panel">
+                <div className="ccs-admin-toolbar">
+                  <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Videos, Field Reports &amp; Reels</h2>
+                  <button
+                    onClick={() =>
+                      setVidModal({ mode: 'create', data: { ...EMPTY_VIDEO }, videoFile: null, posterFile: null })
+                    }
+                    className="ccs-admin-btn ccs-admin-btn-primary"
+                  >
+                    <Plus size={16} /> Upload Video / Reel
+                  </button>
+                </div>
+                <div className="ccs-admin-grid-3">
+                  {videos.map((v) => (
+                    <div key={v.id} className="ccs-admin-subcard" style={{ padding: 0, overflow: 'hidden' }}>
+                      <div style={{ aspectRatio: '16 / 9', background: '#111' }}>
+                        {v.resolved_poster ? (
+                          <img src={v.resolved_poster} alt={v.title_en} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : null}
+                      </div>
+                      <div style={{ padding: 14 }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{v.title_en}</div>
+                        {v.location_en && <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: 4 }}>{v.location_en}</div>}
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
+                          <button
+                            onClick={() =>
+                              setVidModal({
+                                mode: 'edit',
+                                id: v.id,
+                                data: {
+                                  media_type: v.media_type,
+                                  title_en: v.title_en || '',
+                                  title_hi: v.title_hi || '',
+                                  tag_en: v.tag_en || '',
+                                  tag_hi: v.tag_hi || '',
+                                  location_en: v.location_en || '',
+                                  location_hi: v.location_hi || '',
+                                  product_tag: v.product_tag || '',
+                                  summary_en: v.summary_en || '',
+                                  summary_hi: v.summary_hi || '',
+                                  video_url: v.video_url || '',
+                                  poster_url: v.poster_url || '',
+                                  order: v.order || 0,
+                                  is_active: Boolean(v.is_active),
+                                },
+                                videoFile: null,
+                                posterFile: null,
+                              })
+                            }
+                            className="ccs-admin-btn"
+                          >
+                            Edit
+                          </button>
+                          <button onClick={() => deleteVideo(v)} className="ccs-admin-btn ccs-admin-btn-danger">
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'articles' && (
+              <div className="ccs-admin-panel">
+                <div className="ccs-admin-toolbar">
+                  <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Blog &amp; Knowledge Articles</h2>
+                  <button
+                    onClick={() => setArtModal({ mode: 'create', data: { ...EMPTY_ARTICLE }, coverFile: null })}
+                    className="ccs-admin-btn ccs-admin-btn-primary"
+                  >
+                    <Plus size={16} /> Write Article
+                  </button>
+                </div>
+                <div className="ccs-admin-grid-3">
+                  {articles.map((a) => (
+                    <div key={a.id} className="ccs-admin-subcard">
+                      <div>
+                        <span className="ccs-admin-badge">{a.is_published ? 'Published' : 'Draft'} • {a.category}</span>
+                        <h3 style={{ margin: '8px 0 6px', fontSize: '0.96rem' }}>{a.title}</h3>
+                        <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--muted)' }}>{a.excerpt}</p>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
+                        <button
+                          onClick={() =>
+                            setArtModal({
+                              mode: 'edit',
+                              id: a.id,
+                              data: {
+                                title: a.title || '',
+                                slug: a.slug || '',
+                                category: a.category || 'Crop Guide',
+                                crop: a.crop || '',
+                                product_name: a.product_name || '',
+                                author: a.author || '',
+                                excerpt: a.excerpt || '',
+                                content: a.content || '',
+                                meta_title: a.meta_title || '',
+                                meta_description: a.meta_description || '',
+                                is_published: Boolean(a.is_published),
+                              },
+                              coverFile: null,
+                            })
+                          }
+                          className="ccs-admin-btn"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={async () => {
+                            if (!window.confirm(`Delete article "${a.title}"?`)) return;
+                            await api.deleteArticle(a.id);
+                            notify('Article deleted');
+                            await loadAllData();
+                          }}
+                          className="ccs-admin-btn ccs-admin-btn-danger"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+        </main>
       </div>
 
-      {/* PRODUCT MODAL */}
-      {prodModal && (
-        <ModalShell
-          title={prodModal.mode === 'create' ? 'Add New Product' : `Edit: ${prodModal.data.name}`}
-          onClose={() => setProdModal(null)}
-        >
-          <form onSubmit={saveProduct} className="space-y-4">
-            <div className="grid sm:grid-cols-2 gap-3">
-              <Field label="Product Name *">
-                <input
-                  required
-                  value={prodModal.data.name}
-                  onChange={(e) =>
-                    setProdModal({ ...prodModal, data: { ...prodModal.data, name: e.target.value } })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
-              </Field>
-              <Field label="Category *">
-                <select
-                  required
-                  value={prodModal.data.category}
-                  onChange={(e) =>
-                    setProdModal({
-                      ...prodModal,
-                      data: { ...prodModal.data, category: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                >
-                  {categories.map((c) => (
-                    <option key={c.db_id} value={c.db_id}>
-                      {c.short_name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Technical Name">
-                <input
-                  value={prodModal.data.technicalName}
-                  onChange={(e) =>
-                    setProdModal({
-                      ...prodModal,
-                      data: { ...prodModal.data, technicalName: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
-              </Field>
-              <Field label="Dosage">
-                <input
-                  value={prodModal.data.dose}
-                  onChange={(e) =>
-                    setProdModal({ ...prodModal, data: { ...prodModal.data, dose: e.target.value } })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
-              </Field>
-              <Field label="Formulation">
-                <input
-                  value={prodModal.data.formulation}
-                  onChange={(e) =>
-                    setProdModal({
-                      ...prodModal,
-                      data: { ...prodModal.data, formulation: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
-              </Field>
-              <Field label="Application Method">
-                <input
-                  value={prodModal.data.applicationMethod}
-                  onChange={(e) =>
-                    setProdModal({
-                      ...prodModal,
-                      data: { ...prodModal.data, applicationMethod: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
-              </Field>
-              <Field label="Upload Product Image (.webp/.png/.jpg)">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setProdModal({ ...prodModal, imageFile: e.target.files?.[0] || null })
-                  }
-                  className="w-full text-xs"
-                />
-              </Field>
-              <Field label="Or Image Path / URL">
-                <input
-                  value={prodModal.data.image_url}
-                  onChange={(e) =>
-                    setProdModal({
-                      ...prodModal,
-                      data: { ...prodModal.data, image_url: e.target.value },
-                    })
-                  }
-                  placeholder="/products/example.webp"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
-              </Field>
-            </div>
-            <Field label="Pack Sizes (comma-separated)">
-              <input
-                value={prodModal.data.packSizesText}
-                onChange={(e) =>
-                  setProdModal({
-                    ...prodModal,
-                    data: { ...prodModal.data, packSizesText: e.target.value },
-                  })
-                }
-                placeholder="100 ml, 250 ml, 500 ml, 1 Ltr"
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-              />
-            </Field>
-            <Field label="Target Crops (comma-separated)">
-              <input
-                value={prodModal.data.targetCropsText}
-                onChange={(e) =>
-                  setProdModal({
-                    ...prodModal,
-                    data: { ...prodModal.data, targetCropsText: e.target.value },
-                  })
-                }
-                placeholder="Cotton, Groundnut, Pomegranate, Chilli"
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-              />
-            </Field>
-            <Field label="Description">
-              <textarea
-                rows={3}
-                value={prodModal.data.description}
-                onChange={(e) =>
-                  setProdModal({
-                    ...prodModal,
-                    data: { ...prodModal.data, description: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-              />
-            </Field>
-            <div className="flex items-center gap-6">
-              <label className="inline-flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="checkbox"
-                  checked={prodModal.data.featured}
-                  onChange={(e) =>
-                    setProdModal({
-                      ...prodModal,
-                      data: { ...prodModal.data, featured: e.target.checked },
-                    })
-                  }
-                />
-                Featured on Home
-              </label>
-              <label className="inline-flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="checkbox"
-                  checked={prodModal.data.is_active}
-                  onChange={(e) =>
-                    setProdModal({
-                      ...prodModal,
-                      data: { ...prodModal.data, is_active: e.target.checked },
-                    })
-                  }
-                />
-                Active / Visible
-              </label>
-            </div>
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setProdModal(null)}
-                className="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-5 py-2 rounded-xl bg-[#164a24] text-white text-sm font-semibold"
-              >
-                {saving ? 'Saving...' : 'Save Product'}
-              </button>
-            </div>
-          </form>
-        </ModalShell>
-      )}
+      {/* AGRICULTURAL PRODUCT FORM MODAL */}
+      <ProductFormModal
+        modal={prodModal}
+        setModal={setProdModal}
+        categories={categories}
+        saving={saving}
+        onSave={saveProduct}
+        onRefresh={loadAllData}
+      />
 
-      {/* CATEGORY MODAL */}
+      <ProductImportExportModal
+        open={importExportOpen}
+        onClose={() => setImportExportOpen(false)}
+        categories={categories}
+        brands={productBrands}
+        selectedIds={selectedProdIds}
+        onRefresh={loadAllData}
+        notify={notify}
+      />
+
       {catModal && (
         <ModalShell
           title={catModal.mode === 'create' ? 'Add Category' : `Edit ${catModal.data.short_name}`}
           onClose={() => setCatModal(null)}
         >
-          <form onSubmit={saveCategory} className="space-y-3">
-            <div className="grid sm:grid-cols-2 gap-3">
+          <form onSubmit={saveCategory} style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <Field label="Category Code *">
                 <input
                   required
                   value={catModal.data.code}
-                  onChange={(e) =>
-                    setCatModal({ ...catModal, data: { ...catModal.data, code: e.target.value } })
-                  }
-                  placeholder="INSECTICIDE"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  onChange={(e) => setCatModal({ ...catModal, data: { ...catModal.data, code: e.target.value } })}
+                  className="ccs-admin-input"
                 />
               </Field>
               <Field label="Short Name *">
                 <input
                   required
                   value={catModal.data.short_name}
-                  onChange={(e) =>
-                    setCatModal({
-                      ...catModal,
-                      data: { ...catModal.data, short_name: e.target.value },
-                    })
-                  }
-                  placeholder="Insecticides"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  onChange={(e) => setCatModal({ ...catModal, data: { ...catModal.data, short_name: e.target.value } })}
+                  className="ccs-admin-input"
                 />
               </Field>
               <Field label="Full Name *">
                 <input
                   required
                   value={catModal.data.name}
-                  onChange={(e) =>
-                    setCatModal({ ...catModal, data: { ...catModal.data, name: e.target.value } })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  onChange={(e) => setCatModal({ ...catModal, data: { ...catModal.data, name: e.target.value } })}
+                  className="ccs-admin-input"
                 />
               </Field>
-              <Field label="URL Slug">
+              <Field label="Display Order">
                 <input
-                  value={catModal.data.slug}
-                  onChange={(e) =>
-                    setCatModal({ ...catModal, data: { ...catModal.data, slug: e.target.value } })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  type="number"
+                  value={catModal.data.order}
+                  onChange={(e) => setCatModal({ ...catModal, data: { ...catModal.data, order: e.target.value } })}
+                  className="ccs-admin-input"
+                />
+              </Field>
+              <Field label="Category Image">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setCatModal({ ...catModal, imageFile: e.target.files?.[0] || null })}
                 />
               </Field>
             </div>
@@ -1344,28 +1753,15 @@ export default function AdminPage() {
               <textarea
                 rows={3}
                 value={catModal.data.description}
-                onChange={(e) =>
-                  setCatModal({
-                    ...catModal,
-                    data: { ...catModal.data, description: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                onChange={(e) => setCatModal({ ...catModal, data: { ...catModal.data, description: e.target.value } })}
+                className="ccs-admin-textarea"
               />
             </Field>
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setCatModal(null)}
-                className="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold"
-              >
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" onClick={() => setCatModal(null)} className="ccs-admin-btn">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-5 py-2 rounded-xl bg-[#164a24] text-white text-sm font-semibold"
-              >
+              <button type="submit" disabled={saving} className="ccs-admin-btn ccs-admin-btn-primary">
                 {saving ? 'Saving...' : 'Save Category'}
               </button>
             </div>
@@ -1373,24 +1769,149 @@ export default function AdminPage() {
         </ModalShell>
       )}
 
-      {/* VIDEO MODAL */}
+      {artModal && (
+        <ModalShell
+          title={artModal.mode === 'create' ? 'Write New Article' : `Edit: ${artModal.data.title}`}
+          onClose={() => setArtModal(null)}
+        >
+          <form onSubmit={saveArticle} style={{ display: 'grid', gap: 12 }}>
+            <Field label="Article Title *">
+              <input
+                required
+                value={artModal.data.title}
+                onChange={(e) => setArtModal({ ...artModal, data: { ...artModal.data, title: e.target.value } })}
+                className="ccs-admin-input"
+              />
+            </Field>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <Field label="Category">
+                <input
+                  value={artModal.data.category}
+                  onChange={(e) => setArtModal({ ...artModal, data: { ...artModal.data, category: e.target.value } })}
+                  className="ccs-admin-input"
+                />
+              </Field>
+              <Field label="Crop">
+                <input
+                  value={artModal.data.crop}
+                  onChange={(e) => setArtModal({ ...artModal, data: { ...artModal.data, crop: e.target.value } })}
+                  className="ccs-admin-input"
+                />
+              </Field>
+            </div>
+            <Field label="Excerpt">
+              <textarea
+                rows={2}
+                value={artModal.data.excerpt}
+                onChange={(e) => setArtModal({ ...artModal, data: { ...artModal.data, excerpt: e.target.value } })}
+                className="ccs-admin-textarea"
+              />
+            </Field>
+            <Field label="Full Content">
+              <textarea
+                rows={5}
+                value={artModal.data.content}
+                onChange={(e) => setArtModal({ ...artModal, data: { ...artModal.data, content: e.target.value } })}
+                className="ccs-admin-textarea"
+              />
+            </Field>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', fontWeight: 600 }}>
+              <input
+                type="checkbox"
+                checked={artModal.data.is_published}
+                onChange={(e) => setArtModal({ ...artModal, data: { ...artModal.data, is_published: e.target.checked } })}
+              />
+              Published on Website
+            </label>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" onClick={() => setArtModal(null)} className="ccs-admin-btn">
+                Cancel
+              </button>
+              <button type="submit" disabled={saving} className="ccs-admin-btn ccs-admin-btn-primary">
+                {saving ? 'Saving...' : 'Save Article'}
+              </button>
+            </div>
+          </form>
+        </ModalShell>
+      )}
+
+      {cropModal && (
+        <ModalShell
+          title={cropModal.mode === 'create' ? 'Add Crop Profile' : `Edit ${cropModal.data.name}`}
+          onClose={() => setCropModal(null)}
+        >
+          <form onSubmit={saveCrop} style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <Field label="Crop ID Slug *">
+                <input
+                  required
+                  value={cropModal.data.crop_id}
+                  onChange={(e) => setCropModal({ ...cropModal, data: { ...cropModal.data, crop_id: e.target.value } })}
+                  className="ccs-admin-input"
+                />
+              </Field>
+              <Field label="Crop Name *">
+                <input
+                  required
+                  value={cropModal.data.name}
+                  onChange={(e) => setCropModal({ ...cropModal, data: { ...cropModal.data, name: e.target.value } })}
+                  className="ccs-admin-input"
+                />
+              </Field>
+            </div>
+            <Field label="Season">
+              <input
+                value={cropModal.data.season}
+                onChange={(e) => setCropModal({ ...cropModal, data: { ...cropModal.data, season: e.target.value } })}
+                className="ccs-admin-input"
+              />
+            </Field>
+            <Field label="Focus">
+              <textarea
+                rows={2}
+                value={cropModal.data.focus}
+                onChange={(e) => setCropModal({ ...cropModal, data: { ...cropModal.data, focus: e.target.value } })}
+                className="ccs-admin-textarea"
+              />
+            </Field>
+            <Field label="Challenges (comma-separated)">
+              <input
+                value={cropModal.data.challengesText}
+                onChange={(e) => setCropModal({ ...cropModal, data: { ...cropModal.data, challengesText: e.target.value } })}
+                className="ccs-admin-input"
+              />
+            </Field>
+            <Field label="Recommended Product Slugs (comma-separated)">
+              <input
+                value={cropModal.data.recommendedText}
+                onChange={(e) => setCropModal({ ...cropModal, data: { ...cropModal.data, recommendedText: e.target.value } })}
+                className="ccs-admin-input"
+              />
+            </Field>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" onClick={() => setCropModal(null)} className="ccs-admin-btn">
+                Cancel
+              </button>
+              <button type="submit" disabled={saving} className="ccs-admin-btn ccs-admin-btn-primary">
+                {saving ? 'Saving...' : 'Save Crop Profile'}
+              </button>
+            </div>
+          </form>
+        </ModalShell>
+      )}
+
       {vidModal && (
         <ModalShell
           title={vidModal.mode === 'create' ? 'Upload Video / Reel' : 'Edit Video'}
           onClose={() => setVidModal(null)}
         >
-          <form onSubmit={saveVideo} className="space-y-3">
-            <div className="grid sm:grid-cols-2 gap-3">
+          <form onSubmit={saveVideo} style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <Field label="Placement Type">
                 <select
                   value={vidModal.data.media_type}
-                  onChange={(e) =>
-                    setVidModal({
-                      ...vidModal,
-                      data: { ...vidModal.data, media_type: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  onChange={(e) => setVidModal({ ...vidModal, data: { ...vidModal.data, media_type: e.target.value } })}
+                  className="ccs-admin-select"
                 >
                   <option value="field_report">Farmer Field Inspection (Reviews)</option>
                   <option value="farmer_reel">Vertical Farmer Reel (Reviews)</option>
@@ -1400,98 +1921,37 @@ export default function AdminPage() {
               <Field label="Product Tag">
                 <input
                   value={vidModal.data.product_tag}
-                  onChange={(e) =>
-                    setVidModal({
-                      ...vidModal,
-                      data: { ...vidModal.data, product_tag: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  onChange={(e) => setVidModal({ ...vidModal, data: { ...vidModal.data, product_tag: e.target.value } })}
+                  className="ccs-admin-input"
                 />
               </Field>
               <Field label="Title (English) *">
                 <input
                   required
                   value={vidModal.data.title_en}
-                  onChange={(e) =>
-                    setVidModal({
-                      ...vidModal,
-                      data: { ...vidModal.data, title_en: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  onChange={(e) => setVidModal({ ...vidModal, data: { ...vidModal.data, title_en: e.target.value } })}
+                  className="ccs-admin-input"
                 />
               </Field>
               <Field label="Title (Hindi)">
                 <input
                   value={vidModal.data.title_hi}
-                  onChange={(e) =>
-                    setVidModal({
-                      ...vidModal,
-                      data: { ...vidModal.data, title_hi: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                  onChange={(e) => setVidModal({ ...vidModal, data: { ...vidModal.data, title_hi: e.target.value } })}
+                  className="ccs-admin-input"
                 />
               </Field>
-              <Field label="Upload Video (.mp4/.webm)">
-                <input
-                  type="file"
-                  accept="video/*"
-                  onChange={(e) =>
-                    setVidModal({ ...vidModal, videoFile: e.target.files?.[0] || null })
-                  }
-                  className="w-full text-xs"
-                />
+              <Field label="Upload Video">
+                <input type="file" accept="video/*" onChange={(e) => setVidModal({ ...vidModal, videoFile: e.target.files?.[0] || null })} />
               </Field>
-              <Field label="Upload Poster Thumbnail">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setVidModal({ ...vidModal, posterFile: e.target.files?.[0] || null })
-                  }
-                  className="w-full text-xs"
-                />
-              </Field>
-              <Field label="Or Video URL">
-                <input
-                  value={vidModal.data.video_url}
-                  onChange={(e) =>
-                    setVidModal({
-                      ...vidModal,
-                      data: { ...vidModal.data, video_url: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
-              </Field>
-              <Field label="Location (English)">
-                <input
-                  value={vidModal.data.location_en}
-                  onChange={(e) =>
-                    setVidModal({
-                      ...vidModal,
-                      data: { ...vidModal.data, location_en: e.target.value },
-                    })
-                  }
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-                />
+              <Field label="Upload Poster">
+                <input type="file" accept="image/*" onChange={(e) => setVidModal({ ...vidModal, posterFile: e.target.files?.[0] || null })} />
               </Field>
             </div>
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setVidModal(null)}
-                className="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold"
-              >
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" onClick={() => setVidModal(null)} className="ccs-admin-btn">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-5 py-2 rounded-xl bg-[#164a24] text-white text-sm font-semibold"
-              >
+              <button type="submit" disabled={saving} className="ccs-admin-btn ccs-admin-btn-primary">
                 {saving ? 'Uploading...' : 'Save Video'}
               </button>
             </div>
@@ -1499,73 +1959,53 @@ export default function AdminPage() {
         </ModalShell>
       )}
 
-      {/* PHOTO MODAL */}
       {photoModal && (
         <ModalShell
           title={photoModal.mode === 'create' ? 'Upload Gallery Photo' : 'Edit Photo'}
           onClose={() => setPhotoModal(null)}
         >
-          <form onSubmit={savePhoto} className="space-y-3">
+          <form onSubmit={savePhoto} style={{ display: 'grid', gap: 12 }}>
             <Field label="Title (English) *">
               <input
                 required
                 value={photoModal.data.title_en}
-                onChange={(e) =>
-                  setPhotoModal({
-                    ...photoModal,
-                    data: { ...photoModal.data, title_en: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+                onChange={(e) => setPhotoModal({ ...photoModal, data: { ...photoModal.data, title_en: e.target.value } })}
+                className="ccs-admin-input"
               />
             </Field>
-            <Field label="Title (Hindi)">
-              <input
-                value={photoModal.data.title_hi}
-                onChange={(e) =>
-                  setPhotoModal({
-                    ...photoModal,
-                    data: { ...photoModal.data, title_hi: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
+            <Field label="Description">
+              <textarea
+                rows={2}
+                value={photoModal.data.description}
+                onChange={(e) => setPhotoModal({ ...photoModal, data: { ...photoModal.data, description: e.target.value } })}
+                className="ccs-admin-textarea"
               />
             </Field>
-            <Field label="Category">
-              <input
-                value={photoModal.data.category}
-                onChange={(e) =>
-                  setPhotoModal({
-                    ...photoModal,
-                    data: { ...photoModal.data, category: e.target.value },
-                  })
-                }
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300"
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <Field label="Category">
+                <input
+                  value={photoModal.data.category}
+                  onChange={(e) => setPhotoModal({ ...photoModal, data: { ...photoModal.data, category: e.target.value } })}
+                  className="ccs-admin-input"
+                />
+              </Field>
+              <Field label="Display Order">
+                <input
+                  type="number"
+                  value={photoModal.data.order}
+                  onChange={(e) => setPhotoModal({ ...photoModal, data: { ...photoModal.data, order: e.target.value } })}
+                  className="ccs-admin-input"
+                />
+              </Field>
+            </div>
+            <Field label="Upload Image">
+              <input type="file" accept="image/*" onChange={(e) => setPhotoModal({ ...photoModal, imageFile: e.target.files?.[0] || null })} />
             </Field>
-            <Field label="Upload Image (.webp/.jpg/.png)">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) =>
-                  setPhotoModal({ ...photoModal, imageFile: e.target.files?.[0] || null })
-                }
-                className="w-full text-xs"
-              />
-            </Field>
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => setPhotoModal(null)}
-                className="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold"
-              >
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" onClick={() => setPhotoModal(null)} className="ccs-admin-btn">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-5 py-2 rounded-xl bg-[#164a24] text-white text-sm font-semibold"
-              >
+              <button type="submit" disabled={saving} className="ccs-admin-btn ccs-admin-btn-primary">
                 {saving ? 'Saving...' : 'Save Photo'}
               </button>
             </div>
@@ -1578,12 +2018,12 @@ export default function AdminPage() {
 
 function ModalShell({ title, onClose, children }) {
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200 p-6">
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
-          <h3 className="text-lg font-bold text-gray-900">{title}</h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100">
-            <X className="w-5 h-5" />
+    <div className="ccs-admin-modal-bg">
+      <div className="ccs-admin-modal">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, marginBottom: 14, borderBottom: '1px solid #eef2ea' }}>
+          <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{title}</h3>
+          <button onClick={onClose} className="ccs-admin-btn" style={{ padding: 6 }}>
+            <X size={16} />
           </button>
         </div>
         {children}
@@ -1595,7 +2035,9 @@ function ModalShell({ title, onClose, children }) {
 function Field({ label, children }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-gray-700 mb-1">{label}</label>
+      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: 'var(--deep)', marginBottom: 5 }}>
+        {label}
+      </label>
       {children}
     </div>
   );

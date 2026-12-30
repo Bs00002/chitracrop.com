@@ -3,7 +3,16 @@ import { COMPANY } from '../data/company';
 
 const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-export default function SEO({ title, description, path = '/', noindex = false }) {
+export default function SEO({
+  title,
+  description,
+  path = '/',
+  noindex = false,
+  ogTitle,
+  ogDescription,
+  image,
+  canonicalUrl,
+}) {
   useEffect(() => {
     const fullTitle = title
       ? `${title} | ${COMPANY.name}`
@@ -28,18 +37,22 @@ export default function SEO({ title, description, path = '/', noindex = false })
         window.location.hostname === 'localhost' ||
         window.location.hostname === '127.0.0.1');
 
+    const finalCanonical = canonicalUrl || `${COMPANY.domain}${path}`;
     const robotsValue = noindex || isPreviewHost ? 'noindex, nofollow' : DEFAULT_ROBOTS;
     setMeta('meta[name="robots"]', 'name', robotsValue);
     setMeta('meta[name="description"]', 'name', desc);
-    setMeta('meta[property="og:title"]', 'property', fullTitle);
-    setMeta('meta[property="og:description"]', 'property', desc);
-    setMeta('meta[property="og:url"]', 'property', `${COMPANY.domain}${path}`);
+    setMeta('meta[property="og:title"]', 'property', ogTitle || fullTitle);
+    setMeta('meta[property="og:description"]', 'property', ogDescription || desc);
+    setMeta('meta[property="og:url"]', 'property', finalCanonical);
+    if (image) {
+      setMeta('meta[property="og:image"]', 'property', image.startsWith('http') ? image : `${COMPANY.domain}${image}`);
+    }
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
-      canonical.setAttribute('href', `${COMPANY.domain}${path}`);
+      canonical.setAttribute('href', finalCanonical);
     }
-  }, [title, description, path, noindex]);
+  }, [title, description, path, noindex, ogTitle, ogDescription, image, canonicalUrl]);
 
   return null;
 }

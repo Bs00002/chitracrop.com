@@ -16,3 +16,4 @@ backend/staticfiles/
 __pycache__/
 *.pyc
 backend/.env
+chitra-crop-science-hostinger-deploy.zip
