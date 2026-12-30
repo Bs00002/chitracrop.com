@@ -8,22 +8,17 @@ import {
   ExternalLink,
   FileSpreadsheet,
   FolderPlus,
-  Globe,
-  HelpCircle,
   Image as ImageIcon,
   LayoutDashboard,
   Lock,
   LogOut,
-  Mail,
   Menu,
   Package,
   Pencil,
   Plus,
   RefreshCw,
   Search,
-  Settings,
   ShieldCheck,
-  Sprout,
   Trash2,
   User,
   Video,
@@ -35,12 +30,6 @@ import SEO from '../components/SEO';
 import AdminOverview from '../components/admin/AdminOverview';
 import ProductFormModal from '../components/admin/ProductFormModal';
 import ProductImportExportModal from '../components/admin/ProductImportExportModal';
-import {
-  AdminUsersAndSecurityPanel,
-  FaqManagerPanel,
-  SeoManagerPanel,
-  WebsiteContentPanel,
-} from '../components/admin/AdminSecondaryModules';
 
 const EMPTY_PRODUCT = {
   name: '',
